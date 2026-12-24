@@ -1,726 +1,606 @@
 {
  "bugs": [
   {
-   "autocheck": "triaged",
-   "bundle": "attached to the ticket: the kernel log of four drops and the slot map",
+   "autocheck": "requested",
+   "bundle": "",
    "closed": null,
-   "customer": "Company C",
-   "filed": "2026-12-14",
+   "customer": "hidden",
+   "filed": "2026-10-26",
    "fix": null,
-   "open": true,
-   "progress": [
-    {
-     "date": "2026-12-14",
-     "note": "Filed by the customer.",
-     "source": "https://tracker.example/browse/DEMO-106",
-     "stage": "filed"
-    },
-    {
-     "date": "2026-12-15",
-     "note": "The kernel log of four drops and the slot map are attached.",
-     "source": "https://tracker.example/browse/DEMO-106#comment-2",
-     "stage": "bundle-collected"
-    },
-    {
-     "date": "2026-12-19",
-     "note": "Triaged to the hardware team: the fault stays with the slot, not with the card.",
-     "source": "https://tracker.example/browse/DEMO-106#comment-6",
-     "stage": "triaged"
-    }
-   ],
-   "seen": [
-    "the device disappears from the list of devices; the others keep running",
-    "a cold boot brings it back"
-   ],
-   "severity": "S1",
-   "short": "113ab9af",
-   "source": "jira",
-   "stage": "triaged",
-   "step": 3,
-   "symptom": "abnormal-state",
-   "sync": {
-    "changed": [],
-    "comments": 7,
-    "last_read": "2026-12-23T08:00:00Z"
-   },
-   "ticket": {
-    "key": "DEMO-106",
-    "url": "https://tracker.example/browse/DEMO-106"
-   },
-   "title": "One GPU drops off the bus under load, always in the same slot",
-   "triage": {
-    "date": "2026-12-19",
-    "evidence": "Two different cards failed in that slot, and the same two cards run in another slot of the same node.",
-    "team": "hardware"
-   },
-   "uuid": "113ab9af-13fe-49e7-af1f-63504c92e910"
-  },
-  {
-   "autocheck": null,
-   "bundle": "attached to the ticket: the start log and a stack dump of the hung process",
-   "closed": {
-    "date": "2026-12-20",
-    "reason": "The customer runs the release with the fix."
-   },
-   "customer": "Company B",
-   "filed": "2026-12-08",
-   "fix": {
-    "change": "https://code.example/workload/pull/397",
-    "lesson": "experience/pitfalls/semaphore-outside-the-graph-deadlocks-on-replay",
-    "release": "2026.12.1",
-    "root_cause": "A kernel waits on a counter that a replayed graph never resets, so the second warm-up pass waits for ever.",
-    "validated": "50 starts with the customer's start command on the fixed build, 50 ready; the build without the fix hangs in the same test."
-   },
-   "open": false,
-   "progress": [
-    {
-     "date": "2026-12-08",
-     "note": "Filed by the customer.",
-     "source": "https://tracker.example/browse/DEMO-094",
-     "stage": "filed"
-    },
-    {
-     "date": "2026-12-09",
-     "note": "The start log and a stack dump of the hung process are attached.",
-     "source": "https://tracker.example/browse/DEMO-094#comment-2",
-     "stage": "bundle-collected"
-    },
-    {
-     "date": "2026-12-10",
-     "note": "Triaged to the workload team: the start hangs in the second warm-up pass.",
-     "source": "https://tracker.example/browse/DEMO-094#comment-3",
-     "stage": "triaged"
-    },
-    {
-     "date": "2026-12-11",
-     "note": "The team's agent reproduced the hang on 2 GPUs.",
-     "source": "https://tracker.example/browse/DEMO-094#comment-5",
-     "stage": "shepherd-run"
-    },
-    {
-     "date": "2026-12-15",
-     "note": "The fix is merged, and validated with 50 starts.",
-     "source": "https://code.example/workload/pull/397",
-     "stage": "fix-merged"
-    },
-    {
-     "date": "2026-12-17",
-     "note": "The fix ships in release 2026.12.1.",
-     "source": "https://releases.example/2026.12.1",
-     "stage": "in-release"
-    },
-    {
-     "date": "2026-12-20",
-     "note": "Closed on the ticket: The customer runs the release with the fix.",
-     "source": "https://tracker.example/browse/DEMO-094",
-     "stage": null
-    }
-   ],
-   "seen": [
-    "the health check times out; the last log line is the end of the weight load",
-    "every GPU shows one busy process and no power draw"
-   ],
-   "severity": "S1",
-   "short": "1fa54557",
-   "source": "jira",
-   "stage": "in-release",
-   "step": 6,
-   "symptom": "hang",
-   "sync": {
-    "changed": [
-     "new comment",
-     "closed"
+   "flow": {
+    "agent": null,
+    "confidence": null,
+    "draft": false,
+    "error": null,
+    "files": [],
+    "outcome": null,
+    "run": null,
+    "state": "queued",
+    "steps": [
+     {
+      "id": "read",
+      "label": "Read the ticket",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "symptom",
+      "label": "Symptom",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "method",
+      "label": "Method",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "narrow",
+      "label": "Narrow down",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "transfer",
+      "label": "Transfer",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "agent",
+      "label": "The team's agent",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "distill",
+      "label": "Distill",
+      "note": "",
+      "state": "waiting"
+     }
     ],
-    "comments": 11,
-    "last_read": "2026-12-20T10:00:00Z"
+    "team": null,
+    "updated": "2026-12-24T07:22:55Z"
    },
-   "ticket": {
-    "key": "DEMO-094",
-    "url": "https://tracker.example/browse/DEMO-094"
-   },
-   "title": "The server never becomes ready",
-   "triage": {
-    "date": "2026-12-10",
-    "evidence": "The start hangs in the second warm-up pass of the serving stack, on the image that starts fine with one warm-up pass.",
-    "team": "workload"
-   },
-   "uuid": "1fa54557-6cdd-4b21-87ee-54cbad64555b"
-  },
-  {
-   "autocheck": "triaged",
-   "bundle": "attached to the ticket: the server log and the list of versions of both nodes",
-   "closed": null,
-   "customer": "Company B",
-   "filed": "2026-12-17",
-   "fix": null,
    "open": true,
    "progress": [
     {
-     "date": "2026-12-17",
-     "note": "Brought in from a Slack thread; the ticket holds the report.",
-     "source": "https://tracker.example/browse/DEMO-102",
+     "date": "2026-10-26",
+     "note": "The ticket was filed.",
+     "source": "",
      "stage": "filed"
     },
     {
-     "date": "2026-12-18",
-     "note": "The server log and the list of versions of both nodes are attached.",
-     "source": "https://tracker.example/browse/DEMO-102#comment-2",
+     "date": "2026-12-24",
+     "note": "The logs and the facts of the setup are in.",
+     "source": "",
      "stage": "bundle-collected"
-    },
-    {
-     "date": "2026-12-20",
-     "note": "Triaged to the firmware team: the two nodes differ in their platform firmware and in nothing else.",
-     "source": "https://tracker.example/browse/DEMO-102#comment-4",
-     "stage": "triaged"
-    },
-    {
-     "date": "2026-12-22",
-     "note": "The firmware team's agent took the bug and asked for the firmware log of both nodes.",
-     "source": "https://tracker.example/browse/DEMO-102#comment-5",
-     "stage": "shepherd-run"
     }
    ],
-   "seen": [
-    "no error in the server log: its last line is the end of the weight load",
-    "the second node of the pair runs the same image without a problem"
-   ],
-   "severity": "S0",
-   "short": "24c690de",
-   "source": "slack",
-   "stage": "shepherd-run",
-   "step": 4,
-   "symptom": "hang",
+   "seen": [],
+   "severity": "S3",
+   "short": "002f50e1",
+   "source": "jira",
+   "stage": "bundle-collected",
+   "step": 2,
+   "symptom": "wrong-output",
    "sync": {
     "changed": [],
-    "comments": 6,
-    "last_read": "2026-12-23T07:00:00Z"
+    "comments": null,
+    "last_read": "2026-12-24T07:20:22Z"
    },
    "ticket": {
-    "key": "DEMO-102",
-    "url": "https://tracker.example/browse/DEMO-102"
+    "key": "hidden",
+    "url": ""
    },
-   "title": "Every GPU of one node stops answering about a minute after the server starts",
-   "triage": {
-    "date": "2026-12-20",
-    "evidence": "The node that hangs runs a newer platform firmware than the node that does not, and the image and the start command are the same on both.",
-    "team": "firmware"
-   },
-   "uuid": "24c690de-47eb-4fd7-aaa7-19676594cd44"
+   "title": "A customer bug: wrong output",
+   "triage": null,
+   "uuid": "002f50e1-9832-41ab-8d51-9714100c6563"
   },
   {
-   "autocheck": "triaged",
-   "bundle": "attached to the ticket: the two readings, taken at the same moment",
+   "autocheck": "requested",
+   "bundle": "",
    "closed": null,
-   "customer": "Company A",
+   "customer": "hidden",
    "filed": "2026-12-16",
    "fix": null,
+   "flow": {
+    "agent": null,
+    "confidence": null,
+    "draft": false,
+    "error": null,
+    "files": [],
+    "outcome": null,
+    "run": null,
+    "state": "queued",
+    "steps": [
+     {
+      "id": "read",
+      "label": "Read the ticket",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "symptom",
+      "label": "Symptom",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "method",
+      "label": "Method",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "narrow",
+      "label": "Narrow down",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "transfer",
+      "label": "Transfer",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "agent",
+      "label": "The team's agent",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "distill",
+      "label": "Distill",
+      "note": "",
+      "state": "waiting"
+     }
+    ],
+    "team": null,
+    "updated": "2026-12-24T07:22:56Z"
+   },
    "open": true,
    "progress": [
     {
      "date": "2026-12-16",
-     "note": "Brought in by an FDE engineer.",
-     "source": "https://tracker.example/browse/DEMO-109",
+     "note": "The ticket was filed.",
+     "source": "",
      "stage": "filed"
     },
     {
-     "date": "2026-12-17",
-     "note": "The two readings, taken at the same moment, are attached.",
-     "source": "https://tracker.example/browse/DEMO-109#comment-2",
+     "date": "2026-12-24",
+     "note": "The logs and the facts of the setup are in.",
+     "source": "",
+     "stage": "bundle-collected"
+    }
+   ],
+   "seen": [],
+   "severity": "S3",
+   "short": "40763ac1",
+   "source": "jira",
+   "stage": "bundle-collected",
+   "step": 2,
+   "symptom": "hang",
+   "sync": {
+    "changed": [],
+    "comments": null,
+    "last_read": "2026-12-24T07:19:56Z"
+   },
+   "ticket": {
+    "key": "hidden",
+    "url": ""
+   },
+   "title": "A customer bug: hang",
+   "triage": null,
+   "uuid": "40763ac1-ee18-4eda-bcbd-e05423fd6578"
+  },
+  {
+   "autocheck": "requested",
+   "bundle": "",
+   "closed": null,
+   "customer": "hidden",
+   "filed": "2026-12-15",
+   "fix": null,
+   "flow": {
+    "agent": null,
+    "confidence": null,
+    "draft": false,
+    "error": null,
+    "files": [],
+    "outcome": null,
+    "run": null,
+    "state": "queued",
+    "steps": [
+     {
+      "id": "read",
+      "label": "Read the ticket",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "symptom",
+      "label": "Symptom",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "method",
+      "label": "Method",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "narrow",
+      "label": "Narrow down",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "transfer",
+      "label": "Transfer",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "agent",
+      "label": "The team's agent",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "distill",
+      "label": "Distill",
+      "note": "",
+      "state": "waiting"
+     }
+    ],
+    "team": null,
+    "updated": "2026-12-24T07:22:55Z"
+   },
+   "open": true,
+   "progress": [
+    {
+     "date": "2026-12-15",
+     "note": "The ticket was filed.",
+     "source": "",
+     "stage": "filed"
+    },
+    {
+     "date": "2026-12-24",
+     "note": "The logs and the facts of the setup are in.",
+     "source": "",
+     "stage": "bundle-collected"
+    }
+   ],
+   "seen": [],
+   "severity": "S1",
+   "short": "409e558c",
+   "source": "jira",
+   "stage": "bundle-collected",
+   "step": 2,
+   "symptom": "wrong-output",
+   "sync": {
+    "changed": [],
+    "comments": null,
+    "last_read": "2026-12-24T07:19:19Z"
+   },
+   "ticket": {
+    "key": "hidden",
+    "url": ""
+   },
+   "title": "A customer bug: wrong output",
+   "triage": null,
+   "uuid": "409e558c-a1ca-4abf-8faf-cb4f12881587"
+  },
+  {
+   "autocheck": "triaged",
+   "bundle": "",
+   "closed": null,
+   "customer": "hidden",
+   "filed": "2026-11-16",
+   "fix": null,
+   "flow": {
+    "agent": {
+     "state": "taken",
+     "taken": true
+    },
+    "confidence": "high",
+    "draft": true,
+    "error": null,
+    "files": [],
+    "outcome": "placed",
+    "run": null,
+    "state": "done",
+    "steps": [
+     {
+      "id": "read",
+      "label": "Read the ticket",
+      "note": "whole, with every comment",
+      "state": "done"
+     },
+     {
+      "id": "symptom",
+      "label": "Symptom",
+      "note": "",
+      "state": "done"
+     },
+     {
+      "id": "method",
+      "label": "Method",
+      "note": "known case: similar",
+      "state": "done"
+     },
+     {
+      "id": "narrow",
+      "label": "Narrow down",
+      "note": "on the report alone",
+      "state": "done"
+     },
+     {
+      "id": "transfer",
+      "label": "Transfer",
+      "note": "to its team, with evidence",
+      "state": "done"
+     },
+     {
+      "id": "agent",
+      "label": "The team's agent",
+      "note": "cause: hypothesis; fix: open elsewhere",
+      "state": "done"
+     },
+     {
+      "id": "distill",
+      "label": "Distill",
+      "note": "a draft; a person reviews it",
+      "state": "done"
+     }
+    ],
+    "team": "workload",
+    "updated": "2026-12-24T07:22:22Z"
+   },
+   "open": true,
+   "progress": [
+    {
+     "date": "2026-11-16",
+     "note": "The ticket was filed.",
+     "source": "",
+     "stage": "filed"
+    },
+    {
+     "date": "2026-12-24",
+     "note": "The logs and the facts of the setup are in.",
+     "source": "",
      "stage": "bundle-collected"
     },
     {
-     "date": "2026-12-18",
-     "note": "Triaged to the driver team: the number is wrong in the driver's own counter.",
-     "source": "https://tracker.example/browse/DEMO-109#comment-4",
+     "date": "2026-12-24",
+     "note": "Triaged to its component team.",
+     "source": "",
      "stage": "triaged"
     },
     {
-     "date": "2026-12-21",
-     "note": "The driver team's agent reproduced the doubled count on a second node.",
-     "source": "https://tracker.example/browse/DEMO-109#comment-6",
+     "date": "2026-12-24",
+     "note": "The team's agent has taken it.",
+     "source": "",
      "stage": "shepherd-run"
     }
    ],
-   "seen": [
-    "the device tool shows 180 GiB in use where the server's own count is 90 GiB",
-    "no out-of-memory error and no slowdown"
-   ],
-   "severity": "S2",
-   "short": "2be734e3",
-   "source": "fde",
+   "seen": [],
+   "severity": "S3",
+   "short": "5c5b483b",
+   "source": "jira",
    "stage": "shepherd-run",
    "step": 4,
-   "symptom": "wrong-reading",
+   "symptom": "does-not-start",
    "sync": {
     "changed": [],
-    "comments": 8,
-    "last_read": "2026-12-23T09:30:00Z"
+    "comments": null,
+    "last_read": "2026-12-24T07:22:24Z"
    },
    "ticket": {
-    "key": "DEMO-109",
-    "url": "https://tracker.example/browse/DEMO-109"
+    "key": "hidden",
+    "url": ""
    },
-   "title": "The memory in use that the node reports is twice what the server holds",
+   "title": "A customer bug: does not start",
    "triage": {
-    "date": "2026-12-18",
-    "evidence": "The doubled number is already in the driver's own counter, before any tool reads it, and the server's count matches what it allocated.",
-    "team": "driver"
-   },
-   "uuid": "2be734e3-b535-450b-b73e-4192fe1ce551"
-  },
-  {
-   "autocheck": "triaged",
-   "bundle": "attached to the ticket: per-turn timings of one long conversation",
-   "closed": null,
-   "customer": "Company D",
-   "filed": "2026-12-20",
-   "fix": null,
-   "open": true,
-   "progress": [
-    {
-     "date": "2026-12-20",
-     "note": "Filed by the customer.",
-     "source": "https://tracker.example/browse/DEMO-110",
-     "stage": "filed"
-    },
-    {
-     "date": "2026-12-21",
-     "note": "Per-turn timings of one long conversation are attached.",
-     "source": "https://tracker.example/browse/DEMO-110#comment-2",
-     "stage": "bundle-collected"
-    },
-    {
-     "date": "2026-12-23",
-     "note": "Triaged to the workload team: the time grows in the serving stack, not on the GPU.",
-     "source": "https://tracker.example/browse/DEMO-110#comment-5",
-     "stage": "triaged"
-    }
-   ],
-   "seen": [
-    "tokens per second per user fall by a third between turn 20 and turn 120",
-    "a new conversation starts fast again"
-   ],
-   "severity": "S2",
-   "short": "334a546b",
-   "source": "jira",
-   "stage": "triaged",
-   "step": 3,
-   "symptom": "slow",
-   "sync": {
-    "changed": [],
-    "comments": 5,
-    "last_read": "2026-12-23T07:40:00Z"
-   },
-   "ticket": {
-    "key": "DEMO-110",
-    "url": "https://tracker.example/browse/DEMO-110"
-   },
-   "title": "Decode slows down as a conversation grows past a hundred turns",
-   "triage": {
-    "date": "2026-12-23",
-    "evidence": "The time goes into the serving stack's own bookkeeping for the conversation, which grows with every turn; the time on the GPU for one step stays the same.",
+    "date": "2026-12-24",
+    "evidence": "Not shown on this page.",
     "team": "workload"
    },
-   "uuid": "334a546b-7294-4e7b-bcbf-344434a48606"
+   "uuid": "5c5b483b-1f6c-4436-934c-28006cf5da3d"
   },
   {
-   "autocheck": "triaged",
-   "bundle": "attached to the ticket: the timings of both layouts and the transfer test",
+   "autocheck": "requested",
+   "bundle": "",
    "closed": null,
-   "customer": "Company D",
-   "filed": "2026-12-08",
-   "fix": {
-    "change": "https://code.example/networking/pull/88",
-    "root_cause": "The transfer waits for a full window before it sends a short message.",
-    "validated": "The customer's two-node layout under 2 hours of load: the time to the first token is within 10% of the one-node layout."
-   },
-   "open": true,
-   "progress": [
-    {
-     "date": "2026-12-08",
-     "note": "Filed by the customer.",
-     "source": "https://tracker.example/browse/DEMO-107",
-     "stage": "filed"
-    },
-    {
-     "date": "2026-12-09",
-     "note": "The timings of both layouts are attached.",
-     "source": "https://tracker.example/browse/DEMO-107#comment-2",
-     "stage": "bundle-collected"
-    },
-    {
-     "date": "2026-12-11",
-     "note": "Triaged to the networking team: the delay follows the link between the nodes.",
-     "source": "https://tracker.example/browse/DEMO-107#comment-4",
-     "stage": "triaged"
-    },
-    {
-     "date": "2026-12-12",
-     "note": "The networking team's agent reproduced the stall with a plain transfer test.",
-     "source": "https://tracker.example/browse/DEMO-107#comment-5",
-     "stage": "shepherd-run"
-    },
-    {
-     "date": "2026-12-22",
-     "note": "The fix is merged, and validated on the customer's layout.",
-     "source": "https://code.example/networking/pull/88",
-     "stage": "fix-merged"
-    }
-   ],
-   "seen": [
-    "the time to the first token is 3 times that of both instances on one node",
-    "throughput is unchanged"
-   ],
-   "severity": "S1",
-   "short": "35854aba",
-   "source": "jira",
-   "stage": "fix-merged",
-   "step": 5,
-   "symptom": "slow",
-   "sync": {
-    "changed": [
-     "2 new comments"
-    ],
-    "comments": 12,
-    "last_read": "2026-12-23T10:30:00Z"
-   },
-   "ticket": {
-    "key": "DEMO-107",
-    "url": "https://tracker.example/browse/DEMO-107"
-   },
-   "title": "The first token is late when the two instances sit on different nodes",
-   "triage": {
-    "date": "2026-12-11",
-    "evidence": "The delay follows the link between the nodes: the same two instances on one node answer in time, and a plain transfer test over that link shows the same stall.",
-    "team": "networking"
-   },
-   "uuid": "35854aba-8b40-456a-96b8-ae657cfcd0ec"
-  },
-  {
-   "autocheck": "available",
-   "bundle": "attached to the ticket: the start log and the list of versions",
-   "closed": null,
-   "customer": "Company B",
-   "filed": "2026-12-21",
+   "customer": "hidden",
+   "filed": "2026-12-04",
    "fix": null,
+   "flow": {
+    "agent": null,
+    "confidence": null,
+    "draft": false,
+    "error": null,
+    "files": [],
+    "outcome": null,
+    "run": null,
+    "state": "running",
+    "steps": [
+     {
+      "id": "read",
+      "label": "Read the ticket",
+      "note": "whole, with every comment",
+      "state": "done"
+     },
+     {
+      "id": "symptom",
+      "label": "Symptom",
+      "note": "",
+      "state": "done"
+     },
+     {
+      "id": "method",
+      "label": "Method",
+      "note": "",
+      "state": "done"
+     },
+     {
+      "id": "narrow",
+      "label": "Narrow down",
+      "note": "",
+      "state": "running"
+     },
+     {
+      "id": "transfer",
+      "label": "Transfer",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "agent",
+      "label": "The team's agent",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "distill",
+      "label": "Distill",
+      "note": "",
+      "state": "waiting"
+     }
+    ],
+    "team": null,
+    "updated": "2026-12-24T07:23:18Z"
+   },
    "open": true,
    "progress": [
     {
-     "date": "2026-12-21",
-     "note": "Filed by the customer.",
-     "source": "https://tracker.example/browse/DEMO-105",
+     "date": "2026-12-04",
+     "note": "The ticket was filed.",
+     "source": "",
      "stage": "filed"
     },
     {
-     "date": "2026-12-22",
-     "note": "The start log and the list of versions are attached.",
-     "source": "https://tracker.example/browse/DEMO-105#comment-2",
+     "date": "2026-12-24",
+     "note": "The logs and the facts of the setup are in.",
+     "source": "",
      "stage": "bundle-collected"
     }
    ],
-   "seen": [
-    "the health check never answers",
-    "the log stops after the list of devices is printed"
-   ],
+   "seen": [],
    "severity": "S2",
-   "short": "9178e2cd",
+   "short": "7f922a40",
    "source": "jira",
    "stage": "bundle-collected",
    "step": 2,
    "symptom": "does-not-start",
    "sync": {
     "changed": [],
-    "comments": 3,
-    "last_read": "2026-12-23T11:30:00Z"
+    "comments": null,
+    "last_read": "2026-12-24T07:19:39Z"
    },
    "ticket": {
-    "key": "DEMO-105",
-    "url": "https://tracker.example/browse/DEMO-105"
+    "key": "hidden",
+    "url": ""
    },
-   "title": "The server does not come up after the image update",
+   "title": "A customer bug: does not start",
    "triage": null,
-   "uuid": "9178e2cd-74e8-432b-9604-1f9012213db4"
+   "uuid": "7f922a40-dfa0-4b62-9535-88f5a9b8bc98"
   },
   {
-   "autocheck": "triaged",
-   "bundle": "attached to the ticket: the logs of three aborts and the request trace",
-   "closed": null,
-   "customer": "Company A",
-   "filed": "2026-12-09",
-   "fix": {
-    "change": "https://code.example/workload/pull/412",
-    "release": "2026.12.2",
-    "root_cause": "The scheduler counts the tokens of a long prompt twice when it splits the prompt over two steps, and its own check then fails.",
-    "validated": "The customer's request trace, replayed for 6 hours on the fixed build: no abort. The build without the fix aborts within 20 minutes."
-   },
-   "open": true,
-   "progress": [
-    {
-     "date": "2026-12-09",
-     "note": "Filed by the customer.",
-     "source": "https://tracker.example/browse/DEMO-101",
-     "stage": "filed"
-    },
-    {
-     "date": "2026-12-10",
-     "note": "The logs of three aborts and the request trace are attached.",
-     "source": "https://tracker.example/browse/DEMO-101#comment-2",
-     "stage": "bundle-collected"
-    },
-    {
-     "date": "2026-12-12",
-     "note": "Triaged to the workload team: the abort is in the batch scheduler.",
-     "source": "https://tracker.example/browse/DEMO-101#comment-4",
-     "stage": "triaged"
-    },
-    {
-     "date": "2026-12-15",
-     "note": "The team's agent reproduced the abort with the request trace.",
-     "source": "https://tracker.example/browse/DEMO-101#comment-5",
-     "stage": "shepherd-run"
-    },
-    {
-     "date": "2026-12-19",
-     "note": "The fix is merged, and validated on the customer's trace.",
-     "source": "https://code.example/workload/pull/412",
-     "stage": "fix-merged"
-    },
-    {
-     "date": "2026-12-23",
-     "note": "The fix ships in release 2026.12.2.",
-     "source": "https://releases.example/2026.12.2",
-     "stage": "in-release"
-    }
-   ],
-   "seen": [
-    "the process exits with an assertion in the batch scheduler",
-    "only with prompts above 100,000 tokens and 64 or more requests in flight"
-   ],
-   "severity": "S1",
-   "short": "9cc04e7d",
-   "source": "jira",
-   "stage": "in-release",
-   "step": 6,
-   "symptom": "crash",
-   "sync": {
-    "changed": [
-     "new comment",
-     "stage updated"
-    ],
-    "comments": 9,
-    "last_read": "2026-12-23T11:00:00Z"
-   },
-   "ticket": {
-    "key": "DEMO-101",
-    "url": "https://tracker.example/browse/DEMO-101"
-   },
-   "title": "The server aborts when a long prompt arrives while the batch is full",
-   "triage": {
-    "date": "2026-12-12",
-    "evidence": "The stack trace ends in the batch scheduler of the serving stack, and the same requests pass on the same node when they are sent one at a time.",
-    "team": "workload"
-   },
-   "uuid": "9cc04e7d-e5a1-4c6d-8f15-ac136b244721"
-  },
-  {
-   "autocheck": "triaged",
-   "bundle": "attached to the ticket: both evaluation reports and the two lists of versions",
-   "closed": null,
-   "customer": "Company A",
-   "filed": "2026-12-18",
-   "fix": null,
-   "open": true,
-   "progress": [
-    {
-     "date": "2026-12-18",
-     "note": "Opened from a GitHub issue of the customer.",
-     "source": "https://tracker.example/browse/DEMO-103",
-     "stage": "filed"
-    },
-    {
-     "date": "2026-12-19",
-     "note": "Both evaluation reports and the two lists of versions are attached.",
-     "source": "https://tracker.example/browse/DEMO-103#comment-2",
-     "stage": "bundle-collected"
-    },
-    {
-     "date": "2026-12-22",
-     "note": "Triaged to the driver team: the score follows the driver build.",
-     "source": "https://tracker.example/browse/DEMO-103#comment-5",
-     "stage": "triaged"
-    }
-   ],
-   "seen": [
-    "an evaluation that scores 0.96 with one request at a time scores 0.89 with 64 in flight",
-    "the wrong replies are well-formed text"
-   ],
-   "severity": "S1",
-   "short": "ab3f4ef5",
-   "source": "github",
-   "stage": "triaged",
-   "step": 3,
-   "symptom": "wrong-output",
-   "sync": {
-    "changed": [],
-    "comments": 5,
-    "last_read": "2026-12-23T10:00:00Z"
-   },
-   "ticket": {
-    "key": "DEMO-103",
-    "url": "https://tracker.example/browse/DEMO-103"
-   },
-   "title": "Replies are wrong under load, and right with one request at a time",
-   "triage": {
-    "date": "2026-12-22",
-    "evidence": "With the previous driver build the same image scores the same under load as with one request. With the new build it does not, and nothing else was changed between the two runs.",
-    "team": "driver"
-   },
-   "uuid": "ab3f4ef5-cfaa-4269-98dc-1ae2f794b7c5"
-  },
-  {
-   "autocheck": null,
-   "bundle": "",
-   "closed": {
-    "date": "2026-12-13",
-    "reason": "The same bug as DEMO-101; the customer follows that ticket."
-   },
-   "customer": "Company C",
-   "filed": "2026-12-12",
-   "fix": null,
-   "open": false,
-   "progress": [
-    {
-     "date": "2026-12-12",
-     "note": "Opened from a GitHub issue of the customer.",
-     "source": "https://tracker.example/browse/DEMO-097",
-     "stage": "filed"
-    },
-    {
-     "date": "2026-12-13",
-     "note": "Closed on the ticket: The same bug as DEMO-101; the customer follows that ticket.",
-     "source": "https://tracker.example/browse/DEMO-097",
-     "stage": null
-    }
-   ],
-   "seen": [
-    "the process exits with an assertion in the batch scheduler"
-   ],
-   "severity": "S3",
-   "short": "ba8ecbbd",
-   "source": "github",
-   "stage": "filed",
-   "step": 1,
-   "symptom": "crash",
-   "sync": {
-    "changed": [
-     "new comment",
-     "closed"
-    ],
-    "comments": 2,
-    "last_read": "2026-12-13T08:00:00Z"
-   },
-   "ticket": {
-    "key": "DEMO-097",
-    "url": "https://tracker.example/browse/DEMO-097"
-   },
-   "title": "The server aborts on a very long prompt",
-   "triage": null,
-   "uuid": "ba8ecbbd-2e3a-4d67-bf5e-7e3175eb7a0d"
-  },
-  {
-   "autocheck": "triaged",
-   "bundle": "attached to the ticket: one start log",
-   "closed": null,
-   "customer": "Company D",
-   "filed": "2026-12-19",
-   "fix": null,
-   "open": true,
-   "progress": [
-    {
-     "date": "2026-12-19",
-     "note": "Brought in from a Slack thread; the ticket holds the report.",
-     "source": "https://tracker.example/browse/DEMO-108",
-     "stage": "filed"
-    },
-    {
-     "date": "2026-12-20",
-     "note": "One start log is attached.",
-     "source": "https://tracker.example/browse/DEMO-108#comment-2",
-     "stage": "bundle-collected"
-    },
-    {
-     "date": "2026-12-21",
-     "note": "Triaged to the tools team: the line comes from the monitoring tool.",
-     "source": "https://tracker.example/browse/DEMO-108#comment-3",
-     "stage": "triaged"
-    }
-   ],
-   "seen": [
-    "one warning line about a version mismatch at each start",
-    "throughput and replies are as before"
-   ],
-   "severity": "S3",
-   "short": "d99c5be4",
-   "source": "slack",
-   "stage": "triaged",
-   "step": 3,
-   "symptom": "message-only",
-   "sync": {
-    "changed": [],
-    "comments": 4,
-    "last_read": "2026-12-23T06:30:00Z"
-   },
-   "ticket": {
-    "key": "DEMO-108",
-    "url": "https://tracker.example/browse/DEMO-108"
-   },
-   "title": "A warning is printed on every start, and nothing else goes wrong",
-   "triage": {
-    "date": "2026-12-21",
-    "evidence": "The line is printed by the version check of the monitoring tool itself; the server, the libraries and the driver do not print it.",
-    "team": "tools"
-   },
-   "uuid": "d99c5be4-aaba-4292-ad6e-e0761d94fb47"
-  },
-  {
-   "autocheck": "available",
+   "autocheck": "requested",
    "bundle": "",
    "closed": null,
-   "customer": "Company C",
-   "filed": "2026-12-23",
+   "customer": "hidden",
+   "filed": "2026-12-17",
    "fix": null,
+   "flow": {
+    "agent": null,
+    "confidence": null,
+    "draft": false,
+    "error": null,
+    "files": [],
+    "outcome": null,
+    "run": null,
+    "state": "queued",
+    "steps": [
+     {
+      "id": "read",
+      "label": "Read the ticket",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "symptom",
+      "label": "Symptom",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "method",
+      "label": "Method",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "narrow",
+      "label": "Narrow down",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "transfer",
+      "label": "Transfer",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "agent",
+      "label": "The team's agent",
+      "note": "",
+      "state": "waiting"
+     },
+     {
+      "id": "distill",
+      "label": "Distill",
+      "note": "",
+      "state": "waiting"
+     }
+    ],
+    "team": null,
+    "updated": "2026-12-24T07:22:54Z"
+   },
    "open": true,
    "progress": [
     {
-     "date": "2026-12-23",
-     "note": "Brought in by an FDE engineer after a call with the customer.",
-     "source": "https://tracker.example/browse/DEMO-104",
+     "date": "2026-12-17",
+     "note": "The ticket was filed.",
+     "source": "",
      "stage": "filed"
     }
    ],
-   "seen": [
-    "tokens per second halve between minute 50 and minute 70, and stay there",
-    "a restart brings the first hour back"
-   ],
+   "seen": [],
    "severity": "S2",
-   "short": "f9a1b9b8",
-   "source": "fde",
+   "short": "a4bac71c",
+   "source": "jira",
    "stage": "filed",
    "step": 1,
-   "symptom": "slow",
+   "symptom": "hang",
    "sync": {
     "changed": [],
-    "comments": 1,
-    "last_read": "2026-12-23T09:00:00Z"
+    "comments": null,
+    "last_read": "2026-12-24T07:19:21Z"
    },
    "ticket": {
-    "key": "DEMO-104",
-    "url": "https://tracker.example/browse/DEMO-104"
+    "key": "hidden",
+    "url": ""
    },
-   "title": "Throughput falls to half after about an hour of steady load",
+   "title": "A customer bug: hang",
    "triage": null,
-   "uuid": "f9a1b9b8-b3d0-454c-bdac-1547886d541e"
+   "uuid": "a4bac71c-e5fc-492a-9bde-68a37d89e1ca"
   }
  ],
- "newest_read": "2026-12-23T11:30:00Z"
+ "newest_read": "2026-12-24T07:22:24Z"
 }
