@@ -682,8 +682,8 @@ td.detail { background: var(--surface-2); padding: 12px 16px 14px; cursor: defau
   function teamOf(r) { return r.triage ? r.triage.team : NONE; }
 
   /* ---------- whether a GPU was used ---------- */
-  var GPU = { 'not-needed': ['not needed', 'not used, not needed'], used: ['used', 'used'], 'needed-not-connected': ['needed, none connected', 'needed, not used: no GPU machine is connected to the agent'],
-    'needed-none-free': ['needed, none free', 'needed, not used: no GPU machine was free'], 'needed-reporter': ['needed, the reporter\'s machine', 'needed, not used: only the reporter\'s machine can show it'] };
+  var GPU = { 'not-needed': ['not needed', 'not used, not needed'], used: ['used', 'used'], 'needed-not-connected': ['needed, same set-up, none connected', 'needed, not used: a machine of the same set-up would do, and none is connected to the agent'],
+    'needed-none-free': ['needed, same set-up, none free', 'needed, not used: a machine of the same set-up would do, and none was free'], 'needed-failing-machine': ['needed, the failing machine itself', 'needed, not used: one part of that machine is the suspect, and it cannot be made on another one'] };
   function gpuOf(r) { return r.flow && r.flow.gpu ? r.flow.gpu.state : ''; }
 
   /* ---------- what waits for a person ---------- */
