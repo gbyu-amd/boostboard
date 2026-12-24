@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where the bugs are</title>
+<style>
+/* Layout: a header band, then one working surface. Six tiles say where the bugs are, stage by stage; a strip says
+   which component team each one is triaged to; one wide table has a row per customer bug. */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --surface-2: #f7f9fb; --line: #dce2e9; --line-soft: #e9edf2;
+  --fg: #15202b; --fg-2: #46535f; --fg-3: #5d6a77;
+  --accent: #1f6fd0; --accent-soft: #d5e5fa; --accent-fg: #ffffff;
+  --hot: #b3261e; --good: #17754a; --bad: #b3261e; --warn: #8a5300;
+  --go: #17754a; --go-fg: #ffffff;
+  --note-bg: #fff5d9; --note-fg: #5c4400; --note-line: #e3c869;
+  --off-bg: #e6eaef; --off-fg: #7b8793; --off-line: #cfd6de;
+  --overlay: rgba(15, 25, 35, .45); --shadow: 0 1px 2px rgba(16, 32, 48, .07);
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141a; --surface: #161f29; --surface-2: #1b2530; --line: #2b3846; --line-soft: #232f3c;
+    --fg: #e7edf3; --fg-2: #b2bec9; --fg-3: #93a1ae;
+    --accent: #62a8f2; --accent-soft: #1d3a5c; --accent-fg: #08121e;
+    --hot: #ec625a; --good: #55c792; --bad: #f2837b; --warn: #e2b45c;
+    --go: #55c792; --go-fg: #06140c;
+    --note-bg: #352b0e; --note-fg: #f3dda0; --note-line: #6a5720;
+    --off-bg: #222c37; --off-fg: #7f8c99; --off-line: #33404e;
+    --overlay: rgba(0, 0, 0, .6); --shadow: none; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a; --surface: #161f29; --surface-2: #1b2530; --line: #2b3846; --line-soft: #232f3c;
+  --fg: #e7edf3; --fg-2: #b2bec9; --fg-3: #93a1ae;
+  --accent: #62a8f2; --accent-soft: #1d3a5c; --accent-fg: #08121e;
+  --hot: #ec625a; --good: #55c792; --bad: #f2837b; --warn: #e2b45c;
+  --go: #55c792; --go-fg: #06140c;
+  --note-bg: #352b0e; --note-fg: #f3dda0; --note-line: #6a5720;
+  --off-bg: #222c37; --off-fg: #7f8c99; --off-line: #33404e;
+  --overlay: rgba(0, 0, 0, .6); --shadow: none; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 var(--font); -webkit-text-size-adjust: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.band { background: var(--surface); border-bottom: 1px solid var(--line); }
+.wrap { max-width: 1340px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 12px; }
+.titles { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
+.eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); }
+.brand { font-size: 21px; font-weight: 700; letter-spacing: -.01em; margin: 0; line-height: 1.25; }
+.lede { color: var(--fg-2); font-size: 12.5px; }
+.chip { font-size: 12px; color: var(--fg-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.chip.mark { background: var(--note-bg); color: var(--note-fg); border-color: var(--note-line); }
+.top .meta { color: var(--fg-3); font-size: 12.5px; white-space: nowrap; }
+main.wrap { padding-block: 16px 28px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); min-width: 0; }
+.card > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 12px 16px 0; }
+.card h2 { font-size: 15px; margin: 0; font-weight: 700; }
+.card .sub { color: var(--fg-3); font-size: 12.5px; margin-left: auto; }
+.pad { padding: 12px 16px 14px; }
+/* where the bugs are: one tile per stage, in the order a bug goes through them */
+.stages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.stage { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 11px 14px 12px; text-align: left; cursor: pointer; }
+.stage:hover { background: var(--surface-2); }
+.stage[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.stage + .stage::before { content: ""; position: absolute; left: -10px; top: 50%; width: 6px; height: 6px; border-top: 2px solid var(--fg-3); border-right: 2px solid var(--fg-3); transform: translateY(-50%) rotate(45deg); }
+.stage .lab { color: var(--fg-3); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.stage .line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stage .num { font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stage.zero .num { color: var(--fg-3); }
+.stage .det { color: var(--fg-3); font-size: 12.5px; }
+.stage .pips { margin-right: 0; }
+/* which component team has them */
+.teams { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; padding: 10px 16px 14px; }
+.team { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; align-items: baseline; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px 9px; cursor: pointer; }
+.team:hover { background: var(--surface-2); }
+.team[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.team .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.team .track { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--line-soft); overflow: hidden; }
+.team .fill { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.team.zero .name, .team.zero .n { color: var(--fg-3); font-weight: 400; }
+.team.none { border-style: dashed; }
+.team.none .fill { background: var(--fg-3); }
+.bar2 { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters label { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; color: var(--fg-2); }
+.filters select, .filters input { border: 0; background: transparent; padding: 2px; min-width: 0; outline-offset: 4px; }
+.filters select { cursor: pointer; }
+.filters .search { flex: 1 1 200px; max-width: 300px; }
+.filters .search input { width: 100%; }
+.bar2 .count { margin-left: auto; color: var(--fg-3); font-size: 12.5px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 12.5px; font-weight: 600; color: var(--fg-3); padding: 10px 10px 8px; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th small { font-weight: 400; }
+td { padding: 10px; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+th:first-child, td:first-child { padding-left: 16px; }
+th:last-child, td:last-child { padding-right: 16px; }
+tbody tr.row { cursor: pointer; }
+tbody tr.row:hover td { background: var(--surface-2); }
+tbody tr.row[aria-expanded="true"] td { background: var(--accent-soft); }
+tbody tr:last-child td { border-bottom: 0; }
+.t-bugs { min-width: 1080px; }
+td.bug { min-width: 300px; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.dim { color: var(--fg-3); font-size: 12.5px; }
+.nowrap { white-space: nowrap; }
+.good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+.cls { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; border: 1px solid var(--fg-3); border-radius: 5px; padding: 0 6px; white-space: nowrap; }
+.sev { font-weight: 700; white-space: nowrap; }
+.sev.S0 { color: var(--hot); } .sev.S1 { color: var(--warn); }
+.who { font-weight: 600; white-space: nowrap; }
+.pips { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; }
+.pips i { width: 9px; height: 9px; border-radius: 2px; background: var(--line); }
+.pips i.on { background: var(--accent); }
+.stand { white-space: nowrap; }
+.chg { color: var(--warn); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.btn { border: 1px solid var(--fg-3); background: var(--surface); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.small { padding: 2px 9px; font-size: 12.5px; }
+.btn.link { border-color: var(--line); color: var(--fg-2); }
+/* AutoCheck: it starts on a bug that has no team yet; once the bug is triaged the button is grey */
+.btn.ac { font-weight: 600; white-space: nowrap; }
+.btn.ac::before { content: ""; display: inline-block; border-left: 7px solid currentColor; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; margin-right: 6px; }
+.btn.ac.on, .btn.ac.on:hover { background: var(--go); border-color: var(--go); color: var(--go-fg); }
+.btn.ac.on:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--go); }
+.acwrap { display: inline-block; cursor: not-allowed; }
+.btn.ac.off, .btn.ac.off:disabled, .btn.ac.off:hover { background: var(--off-bg); border-color: var(--off-line); color: var(--off-fg); opacity: 1; pointer-events: none; }
+.progress { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; }
+.progress li { display: contents; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 16px; margin: 0; }
+.facts dt { color: var(--fg-3); font-size: 12.5px; padding-top: 1px; }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.facts dd .line { display: block; }
+td.detail { background: var(--surface-2); padding: 12px 16px 14px; cursor: default; }
+/* the table may be wider than the screen; the details stay within the visible width and do not scroll away with it */
+.detail-grid { display: flex; flex-direction: column; gap: 12px; position: sticky; left: 16px; max-width: min(980px, calc(100vw - 66px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); }
+.empty { padding: 28px 16px; color: var(--fg-3); text-align: center; }
+.foot { color: var(--fg-3); font-size: 12.5px; margin: 0; }
+.veil { position: fixed; inset: 0; background: var(--overlay); z-index: 40; display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.dialog { background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; width: min(520px, 100%); max-height: 100%; overflow: auto; padding: 18px 20px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
+.dialog h2 { margin: 0 0 6px; font-size: 16px; }
+.dialog p { margin: 0 0 10px; color: var(--fg-2); }
+.dialog p.note { background: var(--note-bg); color: var(--note-fg); border: 1px solid var(--note-line); border-radius: 8px; padding: 7px 10px; }
+.dialog pre { margin: 0 0 10px; font-family: var(--mono); font-size: 12px; line-height: 1.5; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow: auto; max-height: 260px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dialog .err { color: var(--bad); min-height: 1.4em; margin: 6px 0 0; font-size: 12.5px; }
+.dialog .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.toasts { position: fixed; z-index: 60; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
+.toast { background: var(--fg); color: var(--bg); border-radius: 8px; padding: 9px 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+@media (max-width: 1100px) {
+  .stages { grid-template-columns: repeat(3, minmax(0, 1fr)); } .stage:nth-child(3n+1)::before { display: none; }
+  .teams { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stage:nth-child(3n+1)::before { display: block; } .stage:nth-child(2n+1)::before { display: none; }
+  .teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .titles { flex-basis: 100%; } .bar2 .count { margin-left: 0; } .filters .search { max-width: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .fill { transition: width .25s ease; } }
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap top">
+  <div class="titles">
+    <span class="eyebrow">BoostBoard</span>
+    <h1 class="brand" id="brand">Where the bugs are</h1>
+    <span class="lede">One row per customer bug · every row links to its Jira ticket</span>
+  </div>
+  <span class="chip mark" id="example-chip" hidden>example data</span>
+  <span class="chip" id="selfcheck-chip"></span>
+  <span class="meta" id="meta"></span>
+</div></div>
+<main class="wrap" id="app"></main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  var CONFIG = {"autocheck":{"url":null},"build_id":"8d8415327981","example_data":true,"newest_read":"2026-12-23T11:30:00Z","repository":"zejunchen-zejun/boostboard","selfcheck":{"clock":"2026-12-23T12:00:00Z","interval_hours":6,"source":"example"},"sources":["jira","github","slack","fde"],"stages":[{"id":"filed","label":"filed","means":"The ticket exists; nobody has looked yet"},{"id":"bundle-collected","label":"bundle collected","means":"The logs and the facts of the setup are in"},{"id":"triaged","label":"triaged to a component","means":"The team that owns it is named, with the evidence"},{"id":"shepherd-run","label":"shepherd run","means":"The team's agent has taken it"},{"id":"fix-merged","label":"fix merged","means":"The fix for the root cause is merged and validated"},{"id":"in-release","label":"in a release","means":"The fix ships in a release"}],"symptoms":["does-not-start","crash","hang","wrong-output","slow","wrong-reading","message-only","abnormal-state"],"teams":["workload","firmware","driver","hardware","networking","libraries","tools"],"title":"Where the bugs are"};
+  var BUGS = [{"autocheck":"triaged","bundle":"attached to the ticket: the kernel log of four drops and the slot map","closed":null,"customer":"Company C","filed":"2026-12-14","fix":null,"open":true,"progress":[{"date":"2026-12-14","note":"Filed by the customer.","source":"https://tracker.example/browse/DEMO-106","stage":"filed"},{"date":"2026-12-15","note":"The kernel log of four drops and the slot map are attached.","source":"https://tracker.example/browse/DEMO-106#comment-2","stage":"bundle-collected"},{"date":"2026-12-19","note":"Triaged to the hardware team: the fault stays with the slot, not with the card.","source":"https://tracker.example/browse/DEMO-106#comment-6","stage":"triaged"}],"seen":["the device disappears from the list of devices; the others keep running","a cold boot brings it back"],"severity":"S1","short":"113ab9af","source":"jira","stage":"triaged","step":3,"symptom":"abnormal-state","sync":{"changed":[],"comments":7,"last_read":"2026-12-23T08:00:00Z"},"ticket":{"key":"DEMO-106","url":"https://tracker.example/browse/DEMO-106"},"title":"One GPU drops off the bus under load, always in the same slot","triage":{"date":"2026-12-19","evidence":"Two different cards failed in that slot, and the same two cards run in another slot of the same node.","team":"hardware"},"uuid":"113ab9af-13fe-49e7-af1f-63504c92e910"},{"autocheck":null,"bundle":"attached to the ticket: the start log and a stack dump of the hung process","closed":{"date":"2026-12-20","reason":"The customer runs the release with the fix."},"customer":"Company B","filed":"2026-12-08","fix":{"change":"https://code.example/workload/pull/397","lesson":"experience/pitfalls/semaphore-outside-the-graph-deadlocks-on-replay","release":"2026.12.1","root_cause":"A kernel waits on a counter that a replayed graph never resets, so the second warm-up pass waits for ever.","validated":"50 starts with the customer's start command on the fixed build, 50 ready; the build without the fix hangs in the same test."},"open":false,"progress":[{"date":"2026-12-08","note":"Filed by the customer.","source":"https://tracker.example/browse/DEMO-094","stage":"filed"},{"date":"2026-12-09","note":"The start log and a stack dump of the hung process are attached.","source":"https://tracker.example/browse/DEMO-094#comment-2","stage":"bundle-collected"},{"date":"2026-12-10","note":"Triaged to the workload team: the start hangs in the second warm-up pass.","source":"https://tracker.example/browse/DEMO-094#comment-3","stage":"triaged"},{"date":"2026-12-11","note":"The team's agent reproduced the hang on 2 GPUs.","source":"https://tracker.example/browse/DEMO-094#comment-5","stage":"shepherd-run"},{"date":"2026-12-15","note":"The fix is merged, and validated with 50 starts.","source":"https://code.example/workload/pull/397","stage":"fix-merged"},{"date":"2026-12-17","note":"The fix ships in release 2026.12.1.","source":"https://releases.example/2026.12.1","stage":"in-release"},{"date":"2026-12-20","note":"Closed on the ticket: The customer runs the release with the fix.","source":"https://tracker.example/browse/DEMO-094","stage":null}],"seen":["the health check times out; the last log line is the end of the weight load","every GPU shows one busy process and no power draw"],"severity":"S1","short":"1fa54557","source":"jira","stage":"in-release","step":6,"symptom":"hang","sync":{"changed":["new comment","closed"],"comments":11,"last_read":"2026-12-20T10:00:00Z"},"ticket":{"key":"DEMO-094","url":"https://tracker.example/browse/DEMO-094"},"title":"The server never becomes ready","triage":{"date":"2026-12-10","evidence":"The start hangs in the second warm-up pass of the serving stack, on the image that starts fine with one warm-up pass.","team":"workload"},"uuid":"1fa54557-6cdd-4b21-87ee-54cbad64555b"},{"autocheck":"triaged","bundle":"attached to the ticket: the server log and the list of versions of both nodes","closed":null,"customer":"Company B","filed":"2026-12-17","fix":null,"open":true,"progress":[{"date":"2026-12-17","note":"Brought in from a Slack thread; the ticket holds the report.","source":"https://tracker.example/browse/DEMO-102","stage":"filed"},{"date":"2026-12-18","note":"The server log and the list of versions of both nodes are attached.","source":"https://tracker.example/browse/DEMO-102#comment-2","stage":"bundle-collected"},{"date":"2026-12-20","note":"Triaged to the firmware team: the two nodes differ in their platform firmware and in nothing else.","source":"https://tracker.example/browse/DEMO-102#comment-4","stage":"triaged"},{"date":"2026-12-22","note":"The firmware team's agent took the bug and asked for the firmware log of both nodes.","source":"https://tracker.example/browse/DEMO-102#comment-5","stage":"shepherd-run"}],"seen":["no error in the server log: its last line is the end of the weight load","the second node of the pair runs the same image without a problem"],"severity":"S0","short":"24c690de","source":"slack","stage":"shepherd-run","step":4,"symptom":"hang","sync":{"changed":[],"comments":6,"last_read":"2026-12-23T07:00:00Z"},"ticket":{"key":"DEMO-102","url":"https://tracker.example/browse/DEMO-102"},"title":"Every GPU of one node stops answering about a minute after the server starts","triage":{"date":"2026-12-20","evidence":"The node that hangs runs a newer platform firmware than the node that does not, and the image and the start command are the same on both.","team":"firmware"},"uuid":"24c690de-47eb-4fd7-aaa7-19676594cd44"},{"autocheck":"triaged","bundle":"attached to the ticket: the two readings, taken at the same moment","closed":null,"customer":"Company A","filed":"2026-12-16","fix":null,"open":true,"progress":[{"date":"2026-12-16","note":"Brought in by an FDE engineer.","source":"https://tracker.example/browse/DEMO-109","stage":"filed"},{"date":"2026-12-17","note":"The two readings, taken at the same moment, are attached.","source":"https://tracker.example/browse/DEMO-109#comment-2","stage":"bundle-collected"},{"date":"2026-12-18","note":"Triaged to the driver team: the number is wrong in the driver's own counter.","source":"https://tracker.example/browse/DEMO-109#comment-4","stage":"triaged"},{"date":"2026-12-21","note":"The driver team's agent reproduced the doubled count on a second node.","source":"https://tracker.example/browse/DEMO-109#comment-6","stage":"shepherd-run"}],"seen":["the device tool shows 180 GiB in use where the server's own count is 90 GiB","no out-of-memory error and no slowdown"],"severity":"S2","short":"2be734e3","source":"fde","stage":"shepherd-run","step":4,"symptom":"wrong-reading","sync":{"changed":[],"comments":8,"last_read":"2026-12-23T09:30:00Z"},"ticket":{"key":"DEMO-109","url":"https://tracker.example/browse/DEMO-109"},"title":"The memory in use that the node reports is twice what the server holds","triage":{"date":"2026-12-18","evidence":"The doubled number is already in the driver's own counter, before any tool reads it, and the server's count matches what it allocated.","team":"driver"},"uuid":"2be734e3-b535-450b-b73e-4192fe1ce551"},{"autocheck":"triaged","bundle":"attached to the ticket: per-turn timings of one long conversation","closed":null,"customer":"Company D","filed":"2026-12-20","fix":null,"open":true,"progress":[{"date":"2026-12-20","note":"Filed by the customer.","source":"https://tracker.example/browse/DEMO-110","stage":"filed"},{"date":"2026-12-21","note":"Per-turn timings of one long conversation are attached.","source":"https://tracker.example/browse/DEMO-110#comment-2","stage":"bundle-collected"},{"date":"2026-12-23","note":"Triaged to the workload team: the time grows in the serving stack, not on the GPU.","source":"https://tracker.example/browse/DEMO-110#comment-5","stage":"triaged"}],"seen":["tokens per second per user fall by a third between turn 20 and turn 120","a new conversation starts fast again"],"severity":"S2","short":"334a546b","source":"jira","stage":"triaged","step":3,"symptom":"slow","sync":{"changed":[],"comments":5,"last_read":"2026-12-23T07:40:00Z"},"ticket":{"key":"DEMO-110","url":"https://tracker.example/browse/DEMO-110"},"title":"Decode slows down as a conversation grows past a hundred turns","triage":{"date":"2026-12-23","evidence":"The time goes into the serving stack's own bookkeeping for the conversation, which grows with every turn; the time on the GPU for one step stays the same.","team":"workload"},"uuid":"334a546b-7294-4e7b-bcbf-344434a48606"},{"autocheck":"triaged","bundle":"attached to the ticket: the timings of both layouts and the transfer test","closed":null,"customer":"Company D","filed":"2026-12-08","fix":{"change":"https://code.example/networking/pull/88","root_cause":"The transfer waits for a full window before it sends a short message.","validated":"The customer's two-node layout under 2 hours of load: the time to the first token is within 10% of the one-node layout."},"open":true,"progress":[{"date":"2026-12-08","note":"Filed by the customer.","source":"https://tracker.example/browse/DEMO-107","stage":"filed"},{"date":"2026-12-09","note":"The timings of both layouts are attached.","source":"https://tracker.example/browse/DEMO-107#comment-2","stage":"bundle-collected"},{"date":"2026-12-11","note":"Triaged to the networking team: the delay follows the link between the nodes.","source":"https://tracker.example/browse/DEMO-107#comment-4","stage":"triaged"},{"date":"2026-12-12","note":"The networking team's agent reproduced the stall with a plain transfer test.","source":"https://tracker.example/browse/DEMO-107#comment-5","stage":"shepherd-run"},{"date":"2026-12-22","note":"The fix is merged, and validated on the customer's layout.","source":"https://code.example/networking/pull/88","stage":"fix-merged"}],"seen":["the time to the first token is 3 times that of both instances on one node","throughput is unchanged"],"severity":"S1","short":"35854aba","source":"jira","stage":"fix-merged","step":5,"symptom":"slow","sync":{"changed":["2 new comments"],"comments":12,"last_read":"2026-12-23T10:30:00Z"},"ticket":{"key":"DEMO-107","url":"https://tracker.example/browse/DEMO-107"},"title":"The first token is late when the two instances sit on different nodes","triage":{"date":"2026-12-11","evidence":"The delay follows the link between the nodes: the same two instances on one node answer in time, and a plain transfer test over that link shows the same stall.","team":"networking"},"uuid":"35854aba-8b40-456a-96b8-ae657cfcd0ec"},{"autocheck":"available","bundle":"attached to the ticket: the start log and the list of versions","closed":null,"customer":"Company B","filed":"2026-12-21","fix":null,"open":true,"progress":[{"date":"2026-12-21","note":"Filed by the customer.","source":"https://tracker.example/browse/DEMO-105","stage":"filed"},{"date":"2026-12-22","note":"The start log and the list of versions are attached.","source":"https://tracker.example/browse/DEMO-105#comment-2","stage":"bundle-collected"}],"seen":["the health check never answers","the log stops after the list of devices is printed"],"severity":"S2","short":"9178e2cd","source":"jira","stage":"bundle-collected","step":2,"symptom":"does-not-start","sync":{"changed":[],"comments":3,"last_read":"2026-12-23T11:30:00Z"},"ticket":{"key":"DEMO-105","url":"https://tracker.example/browse/DEMO-105"},"title":"The server does not come up after the image update","triage":null,"uuid":"9178e2cd-74e8-432b-9604-1f9012213db4"},{"autocheck":"triaged","bundle":"attached to the ticket: the logs of three aborts and the request trace","closed":null,"customer":"Company A","filed":"2026-12-09","fix":{"change":"https://code.example/workload/pull/412","release":"2026.12.2","root_cause":"The scheduler counts the tokens of a long prompt twice when it splits the prompt over two steps, and its own check then fails.","validated":"The customer's request trace, replayed for 6 hours on the fixed build: no abort. The build without the fix aborts within 20 minutes."},"open":true,"progress":[{"date":"2026-12-09","note":"Filed by the customer.","source":"https://tracker.example/browse/DEMO-101","stage":"filed"},{"date":"2026-12-10","note":"The logs of three aborts and the request trace are attached.","source":"https://tracker.example/browse/DEMO-101#comment-2","stage":"bundle-collected"},{"date":"2026-12-12","note":"Triaged to the workload team: the abort is in the batch scheduler.","source":"https://tracker.example/browse/DEMO-101#comment-4","stage":"triaged"},{"date":"2026-12-15","note":"The team's agent reproduced the abort with the request trace.","source":"https://tracker.example/browse/DEMO-101#comment-5","stage":"shepherd-run"},{"date":"2026-12-19","note":"The fix is merged, and validated on the customer's trace.","source":"https://code.example/workload/pull/412","stage":"fix-merged"},{"date":"2026-12-23","note":"The fix ships in release 2026.12.2.","source":"https://releases.example/2026.12.2","stage":"in-release"}],"seen":["the process exits with an assertion in the batch scheduler","only with prompts above 100,000 tokens and 64 or more requests in flight"],"severity":"S1","short":"9cc04e7d","source":"jira","stage":"in-release","step":6,"symptom":"crash","sync":{"changed":["new comment","stage updated"],"comments":9,"last_read":"2026-12-23T11:00:00Z"},"ticket":{"key":"DEMO-101","url":"https://tracker.example/browse/DEMO-101"},"title":"The server aborts when a long prompt arrives while the batch is full","triage":{"date":"2026-12-12","evidence":"The stack trace ends in the batch scheduler of the serving stack, and the same requests pass on the same node when they are sent one at a time.","team":"workload"},"uuid":"9cc04e7d-e5a1-4c6d-8f15-ac136b244721"},{"autocheck":"triaged","bundle":"attached to the ticket: both evaluation reports and the two lists of versions","closed":null,"customer":"Company A","filed":"2026-12-18","fix":null,"open":true,"progress":[{"date":"2026-12-18","note":"Opened from a GitHub issue of the customer.","source":"https://tracker.example/browse/DEMO-103","stage":"filed"},{"date":"2026-12-19","note":"Both evaluation reports and the two lists of versions are attached.","source":"https://tracker.example/browse/DEMO-103#comment-2","stage":"bundle-collected"},{"date":"2026-12-22","note":"Triaged to the driver team: the score follows the driver build.","source":"https://tracker.example/browse/DEMO-103#comment-5","stage":"triaged"}],"seen":["an evaluation that scores 0.96 with one request at a time scores 0.89 with 64 in flight","the wrong replies are well-formed text"],"severity":"S1","short":"ab3f4ef5","source":"github","stage":"triaged","step":3,"symptom":"wrong-output","sync":{"changed":[],"comments":5,"last_read":"2026-12-23T10:00:00Z"},"ticket":{"key":"DEMO-103","url":"https://tracker.example/browse/DEMO-103"},"title":"Replies are wrong under load, and right with one request at a time","triage":{"date":"2026-12-22","evidence":"With the previous driver build the same image scores the same under load as with one request. With the new build it does not, and nothing else was changed between the two runs.","team":"driver"},"uuid":"ab3f4ef5-cfaa-4269-98dc-1ae2f794b7c5"},{"autocheck":null,"bundle":"","closed":{"date":"2026-12-13","reason":"The same bug as DEMO-101; the customer follows that ticket."},"customer":"Company C","filed":"2026-12-12","fix":null,"open":false,"progress":[{"date":"2026-12-12","note":"Opened from a GitHub issue of the customer.","source":"https://tracker.example/browse/DEMO-097","stage":"filed"},{"date":"2026-12-13","note":"Closed on the ticket: The same bug as DEMO-101; the customer follows that ticket.","source":"https://tracker.example/browse/DEMO-097","stage":null}],"seen":["the process exits with an assertion in the batch scheduler"],"severity":"S3","short":"ba8ecbbd","source":"github","stage":"filed","step":1,"symptom":"crash","sync":{"changed":["new comment","closed"],"comments":2,"last_read":"2026-12-13T08:00:00Z"},"ticket":{"key":"DEMO-097","url":"https://tracker.example/browse/DEMO-097"},"title":"The server aborts on a very long prompt","triage":null,"uuid":"ba8ecbbd-2e3a-4d67-bf5e-7e3175eb7a0d"},{"autocheck":"triaged","bundle":"attached to the ticket: one start log","closed":null,"customer":"Company D","filed":"2026-12-19","fix":null,"open":true,"progress":[{"date":"2026-12-19","note":"Brought in from a Slack thread; the ticket holds the report.","source":"https://tracker.example/browse/DEMO-108","stage":"filed"},{"date":"2026-12-20","note":"One start log is attached.","source":"https://tracker.example/browse/DEMO-108#comment-2","stage":"bundle-collected"},{"date":"2026-12-21","note":"Triaged to the tools team: the line comes from the monitoring tool.","source":"https://tracker.example/browse/DEMO-108#comment-3","stage":"triaged"}],"seen":["one warning line about a version mismatch at each start","throughput and replies are as before"],"severity":"S3","short":"d99c5be4","source":"slack","stage":"triaged","step":3,"symptom":"message-only","sync":{"changed":[],"comments":4,"last_read":"2026-12-23T06:30:00Z"},"ticket":{"key":"DEMO-108","url":"https://tracker.example/browse/DEMO-108"},"title":"A warning is printed on every start, and nothing else goes wrong","triage":{"date":"2026-12-21","evidence":"The line is printed by the version check of the monitoring tool itself; the server, the libraries and the driver do not print it.","team":"tools"},"uuid":"d99c5be4-aaba-4292-ad6e-e0761d94fb47"},{"autocheck":"available","bundle":"","closed":null,"customer":"Company C","filed":"2026-12-23","fix":null,"open":true,"progress":[{"date":"2026-12-23","note":"Brought in by an FDE engineer after a call with the customer.","source":"https://tracker.example/browse/DEMO-104","stage":"filed"}],"seen":["tokens per second halve between minute 50 and minute 70, and stay there","a restart brings the first hour back"],"severity":"S2","short":"f9a1b9b8","source":"fde","stage":"filed","step":1,"symptom":"slow","sync":{"changed":[],"comments":1,"last_read":"2026-12-23T09:00:00Z"},"ticket":{"key":"DEMO-104","url":"https://tracker.example/browse/DEMO-104"},"title":"Throughput falls to half after about an hour of steady load","triage":null,"uuid":"f9a1b9b8-b3d0-454c-bdac-1547886d541e"}];
+  var S = { expanded: null, stage: '', team: '', sort: 'stage', f: { customer: '', symptom: '', status: 'open', q: '' }, requested: {} };
+  var SEVERITY = { S0: 'production is down', S1: 'blocks a POC or a delivery', S2: 'there is a workaround', S3: 'minor' };
+  var SOURCE = { jira: 'Jira', github: 'GitHub', slack: 'Slack', fde: 'an FDE engineer' };
+  var NONE = 'none';   /* the team filter value for bugs that are not triaged yet */
+  var app = document.getElementById('app');
+
+  /* ---------- small helpers ---------- */
+  function el(tag, props, kids) {
+    var n = document.createElement(tag), k;
+    if (props) for (k in props) {
+      if (props[k] == null || props[k] === false) continue;
+      if (k === 'class') n.className = props[k];
+      else if (k === 'text') n.textContent = props[k];
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), props[k]);
+      else if (k === 'value') n.value = props[k];
+      else if (props[k] === true) n.setAttribute(k, '');
+      else n.setAttribute(k, props[k]);
+    }
+    (kids || []).forEach(function (c) { if (c != null && c !== false) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function store(kind) { try { return window[kind]; } catch (e) { return null; } }
+  function getJSON(kind, key, fallback) { try { var s = store(kind); var v = s && s.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
+  function setJSON(kind, key, value) { try { var s = store(kind); if (s) s.setItem(key, JSON.stringify(value)); } catch (e) { /* storage is optional */ } }
+  function toast(text) {
+    var t = el('div', { class: 'toast', text: text });
+    document.getElementById('toasts').appendChild(t);
+    setTimeout(function () { t.remove(); }, 6500);
+  }
+  function isUrl(s) { return /^https?:\/\//.test(String(s || '')); }
+  function ext(href, text) { return isUrl(href) ? el('a', { href: href, target: '_blank', rel: 'noopener', text: text }) : el('span', { text: text }); }
+  function words(id) { return String(id || '').replace(/-/g, ' '); }
+  function cap(id) { var w = words(id); return w.charAt(0).toUpperCase() + w.slice(1); }
+  function md(iso) { return iso ? iso.slice(5, 10) : '—'; }
+  function utc(iso) { return iso ? iso.slice(0, 10) + ' ' + iso.slice(11, 16) + ' UTC' : '—'; }
+  function stageInfo(id) {
+    var i, list = CONFIG.stages;
+    for (i = 0; i < list.length; i++) if (list[i].id === id) return { step: i + 1, label: list[i].label, means: list[i].means };
+    return { step: 0, label: words(id), means: '' };
+  }
+  var RKEY = 'boostboard.autocheck.' + (CONFIG ? CONFIG.build_id : 'x');
+
+  /* ---------- time: how long ago a ticket was read ---------- */
+  function nowMs() { return CONFIG.selfcheck.clock ? Date.parse(CONFIG.selfcheck.clock) : Date.now(); }
+  function ago(iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return null;
+    var min = Math.max(0, Math.floor((nowMs() - t) / 60000));
+    var text = min < 60 ? min + ' min ago' : min < 2880 ? Math.floor(min / 60) + ' h ago' : Math.floor(min / 1440) + ' d ago';
+    /* a read is overdue an hour after it was due: the self-check did not come round */
+    return { text: text, late: min >= (CONFIG.selfcheck.interval_hours + 1) * 60 };
+  }
+
+  /* ---------- cells ---------- */
+  function symptomChip(r) { return el('span', { class: 'cls', text: words(r.symptom) }); }
+  function sevText(r) { return el('span', { class: 'sev ' + r.severity, title: SEVERITY[r.severity] || '', text: r.severity }); }
+  function pips(n, label) {
+    var kids = [], i, total = CONFIG.stages.length;
+    for (i = 1; i <= total; i++) kids.push(el('i', { class: i <= n ? 'on' : '' }));
+    return el('span', { class: 'pips', role: 'img', 'aria-label': label || ('stage ' + n + ' of ' + total) }, kids);
+  }
+  function bugCell(r) {
+    return el('div', null, [el('div', { text: r.title }),
+      el('div', { class: 'dim' }, [el('span', { class: 'mono', text: r.short }), ' · ' + r.customer + ' · ', sevText(r)])]);
+  }
+  function teamCell(r) {
+    if (!r.triage) return el('span', { class: 'dim nowrap', text: 'not triaged yet' });
+    return el('div', null, [el('div', { class: 'who', text: cap(r.triage.team) }), r.triage.date ? el('div', { class: 'dim', text: 'since ' + md(r.triage.date) }) : null]);
+  }
+  function stageCell(r) {
+    var info = stageInfo(r.stage);
+    return el('div', null, [el('div', { class: 'stand', title: info.means }, [pips(info.step), info.label]),
+      r.closed ? el('div', { class: 'dim', text: 'closed ' + md(r.closed.date) }) : null]);
+  }
+  function ticketCell(r) {
+    return el('div', null, [el('div', { class: 'nowrap' }, [ext(r.ticket.url, r.ticket.key + ' ↗')]),
+      r.source !== 'jira' ? el('div', { class: 'dim nowrap', text: 'from ' + (SOURCE[r.source] || words(r.source)) }) : null]);
+  }
+  function readCell(r) {
+    var a = ago(r.sync.last_read), changed = r.sync.changed || [];
+    if (!r.open) return el('div', { class: 'dim nowrap', title: utc(r.sync.last_read), text: md(r.sync.last_read) });
+    if (!a) return el('span', { class: 'dim', text: 'not read yet' });
+    return el('div', null, [
+      el('div', { class: 'nowrap' + (a.late ? ' bad' : ''), title: utc(r.sync.last_read), text: a.text + (a.late ? ' · overdue' : '') }),
+      changed.length ? el('div', { class: 'chg', text: changed.join(', ') }) : null]);
+  }
+
+  /* ---------- AutoCheck: the interface, and nothing behind it yet ----------
+     The button starts the agent on a bug that has no team yet. What it sends is acRequest(bug); where it sends it
+     is CONFIG.autocheck.url, from data/board.yaml. While that is empty no runner is connected: the button opens
+     a dialog that shows the request, and nothing is started. The result does not come back to this page: the
+     agent puts it on the ticket, and the board shows it after the next read of the ticket. */
+  function acState(r) {
+    if (!r.open) return null;
+    if (r.autocheck === 'triaged') return 'triaged';
+    if (r.autocheck === 'requested' || S.requested[r.uuid]) return 'requested';
+    return 'available';
+  }
+  function acRequest(r) {
+    return { board: CONFIG.repository, uuid: r.uuid, ticket: { key: r.ticket.key, url: r.ticket.url }, title: r.title,
+      symptom: r.symptom, source: r.source, stage: r.stage, requested_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') };
+  }
+  function acSend(r) {
+    var url = CONFIG.autocheck && CONFIG.autocheck.url;
+    if (!url) return Promise.reject(new Error('No runner is connected to this board.'));
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(acRequest(r)) }).then(function (res) {
+      if (res.status === 409) throw new Error('The runner refused: the bug is triaged already, or a run is in flight.');
+      if (!res.ok) throw new Error('The runner answered ' + res.status + '.');
+      S.requested[r.uuid] = new Date().toISOString();
+      setJSON('sessionStorage', RKEY, S.requested);
+      return true;
+    }, function () { throw new Error('The runner could not be reached from this page.'); });
+  }
+  function askAutoCheck(r) {
+    var connected = !!(CONFIG.autocheck && CONFIG.autocheck.url);
+    var body = [el('p', { text: r.ticket.key + ' · ' + r.title }),
+      el('p', { text: 'AutoCheck starts the agent on this bug. It reads the ticket whole, triages the bug with RSI, and puts what it finds on the ticket. The board shows the result after the next read of the ticket.' })];
+    if (!connected) {
+      body.push(el('p', { class: 'note', text: 'No runner is connected to this board yet, so nothing is started. This is the request the board would send:' }));
+      body.push(el('pre', { id: 'ac-request', text: JSON.stringify(acRequest(r), null, 2) }));
+      dialog('AutoCheck', body, null, null, null);
+      return;
+    }
+    dialog('AutoCheck', body, 'Start AutoCheck', 'primary', function () {
+      return acSend(r).then(function () { render(); toast('AutoCheck is requested for ' + r.ticket.key + '. Its result comes with the next read of the ticket.'); return true; });
+    });
+  }
+  function acButton(r, small) {
+    var st = acState(r), why;
+    if (!st) return el('span', { class: 'dim', text: '—' });
+    if (st === 'available') {
+      return el('button', { type: 'button', class: 'btn ac on' + (small ? ' small' : ''), 'data-ac': r.uuid, title: 'Start the agent on this bug',
+        'aria-label': 'AutoCheck ' + r.ticket.key + ': start the agent on this bug', text: 'AutoCheck',
+        onclick: function (e) { e.stopPropagation(); askAutoCheck(r); } });
+    }
+    why = st === 'triaged' ? 'Triaged already: AutoCheck is for a bug that has no team yet' : 'AutoCheck is requested; its result comes with the next read of the ticket';
+    return el('span', { class: 'acwrap', title: why }, [
+      el('button', { type: 'button', class: 'btn ac off' + (small ? ' small' : ''), disabled: true, 'aria-disabled': 'true', 'data-ac-state': st,
+        'aria-label': 'AutoCheck, ' + (st === 'triaged' ? 'not available: the bug is triaged' : 'requested'), text: st === 'requested' ? 'requested' : 'AutoCheck' })]);
+  }
+
+  /* ---------- the details of one bug ---------- */
+  function factList() {
+    var rows = [];
+    function add(k, v) {
+      if (v == null || v === '' || (Array.isArray(v) && !v.length)) return;
+      rows.push(el('dt', { text: k }));
+      rows.push(typeof v === 'string' ? el('dd', { text: v }) : el('dd', null, Array.isArray(v) ? v : [v]));
+    }
+    return { add: add, node: function () { return el('dl', { class: 'facts' }, rows); } };
+  }
+  function detail(r) {
+    var f = factList(), fix = r.fix || {}, info = stageInfo(r.stage), a = ago(r.sync.last_read), st = acState(r), read;
+    f.add('Bug', r.title);
+    f.add('UUID', el('span', { class: 'mono', text: r.uuid }));
+    f.add('Customer', r.customer);
+    f.add('Came in from', [el('span', { text: (SOURCE[r.source] || words(r.source)) + ' · ticket ' }), ext(r.ticket.url, r.ticket.key + ' ↗')]);
+    f.add('Symptom', [symptomChip(r), ' ', sevText(r), ' · ' + (SEVERITY[r.severity] || '')]);
+    f.add('Seen', (r.seen || []).map(function (s) { return el('span', { class: 'mono line', text: s }); }));
+    f.add('Stage', info.label + ' · stage ' + info.step + ' of ' + CONFIG.stages.length + (info.means ? ' · ' + info.means.charAt(0).toLowerCase() + info.means.slice(1) : ''));
+    if (r.triage) {
+      f.add('Triaged to', 'The ' + words(r.triage.team) + ' team' + (r.triage.date ? ', ' + r.triage.date : ''));
+      f.add('Evidence', r.triage.evidence);
+    } else f.add('Triaged to', 'Not triaged yet.');
+    f.add('Bundle', r.bundle);
+    f.add('Root cause', fix.root_cause);
+    f.add('Fix', isUrl(fix.change) ? ext(fix.change, fix.change) : fix.change);
+    f.add('Validated', fix.validated);
+    f.add('Release', fix.release);
+    f.add('Lesson in RSI', fix.lesson);
+    if (r.closed) f.add('Closed', r.closed.date + ' · ' + r.closed.reason);
+    read = !r.sync.last_read ? 'Not read yet: the self-check reads the ticket at its next run.'
+      : utc(r.sync.last_read) + (r.open && a ? ' (' + a.text + ')' : '') + ' · ' + r.sync.comments + (r.sync.comments === 1 ? ' comment read' : ' comments read');
+    f.add('Last read', [el('span', { text: read }), (r.sync.changed || []).length ? el('span', { class: 'chg', text: ' · ' + r.sync.changed.join(', ') }) : null]);
+    f.add('History', el('ul', { class: 'progress' }, (r.progress || []).map(function (p) {
+      return el('li', null, [el('span', { class: 'mono', text: p.date }),
+        el('span', null, [p.stage ? el('b', { text: stageInfo(p.stage).label + ' · ' }) : null, p.note + ' ', isUrl(p.source) ? ext(p.source, 'source ↗') : el('span', { class: 'dim', text: p.source })])]);
+    })));
+    if (st) f.add('AutoCheck', [acButton(r, false), el('span', { class: 'dim', text: st === 'available' ? '  Starts the agent on this bug.' : st === 'triaged' ? '  Triaged already.' : '  Requested.' })]);
+    return el('div', { class: 'detail-grid' }, [f.node()]);
+  }
+
+  /* ---------- the page ---------- */
+  function selectFilter(id, labelText, value, options, onchange) {
+    var sel = el('select', { id: id, onchange: function () { onchange(sel.value); } },
+      options.map(function (o) { return el('option', { value: o[0], text: o[1] }); }));
+    sel.value = value;
+    return el('label', { for: id }, [labelText, sel]);
+  }
+  function uniq(list) { var seen = {}, out = []; list.forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; out.push(x); } }); return out.sort(); }
+  function rowKeys(tr, fn) { tr.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === tr) { e.preventDefault(); fn(); } }); }
+  function hay(r) { return (r.customer + ' ' + r.title + ' ' + r.uuid + ' ' + r.ticket.key + ' ' + words(r.symptom) + ' ' + (r.triage ? r.triage.team : '')).toLowerCase(); }
+  function teamOf(r) { return r.triage ? r.triage.team : NONE; }
+  var ORDER = {
+    stage: function (a, b) { return (a.step || 0) - (b.step || 0) || a.severity.localeCompare(b.severity); },
+    severity: function (a, b) { return a.severity.localeCompare(b.severity) || (a.step || 0) - (b.step || 0); },
+    read: function (a, b) { return String(a.sync.last_read || '').localeCompare(String(b.sync.last_read || '')); }
+  };
+  function render() {
+    var f = S.f, q = f.q.trim().toLowerCase();
+    app.textContent = '';
+
+    /* the filters that are not tiles: status, customer, symptom, search */
+    var base = BUGS.filter(function (r) {
+      if (f.status === 'open' && !r.open) return false;
+      if (f.status === 'closed' && r.open) return false;
+      if (f.customer && r.customer !== f.customer) return false;
+      if (f.symptom && r.symptom !== f.symptom) return false;
+      if (q && hay(r).indexOf(q) < 0) return false;
+      return true;
+    });
+    var forStages = base.filter(function (r) { return !S.team || teamOf(r) === S.team; });
+    var forTeams = base.filter(function (r) { return !S.stage || r.stage === S.stage; });
+    var rows = forStages.filter(function (r) { return !S.stage || r.stage === S.stage; });
+    rows.sort(function (a, b) { return (a.open === b.open ? 0 : a.open ? -1 : 1) || ORDER[S.sort](a, b) || a.ticket.key.localeCompare(b.ticket.key); });
+    var kind = f.status === 'all' ? 'bugs' : f.status + ' bugs';
+
+    /* where the bugs are: one tile per stage */
+    app.appendChild(el('section', { class: 'stages', 'aria-label': 'Where the bugs are, stage by stage' }, CONFIG.stages.map(function (s, i) {
+      var n = forStages.filter(function (r) { return r.stage === s.id; }).length;
+      return el('button', { type: 'button', class: 'card stage' + (n ? '' : ' zero'), id: 'stage-' + s.id, 'aria-pressed': S.stage === s.id ? 'true' : 'false',
+        title: 'Show only the bugs at this stage', onclick: function () { S.stage = S.stage === s.id ? '' : s.id; S.expanded = null; render(); } }, [
+        el('span', { class: 'lab', text: s.label }),
+        el('span', { class: 'line' }, [el('span', { class: 'num', text: String(n) }), pips(i + 1, 'stage ' + (i + 1) + ' of ' + CONFIG.stages.length)]),
+        el('span', { class: 'det', text: s.means })]);
+    })));
+
+    /* which component team has them */
+    var counts = {}, max = 1;
+    forTeams.forEach(function (r) { var t = teamOf(r); counts[t] = (counts[t] || 0) + 1; });
+    Object.keys(counts).forEach(function (k) { if (counts[k] > max) max = counts[k]; });
+    var teamBtn = function (id, name) {
+      var n = counts[id] || 0;
+      return el('button', { type: 'button', class: 'team' + (n ? '' : ' zero') + (id === NONE ? ' none' : ''), id: 'team-' + id, 'aria-pressed': S.team === id ? 'true' : 'false',
+        title: id === NONE ? 'Show only the bugs that have no team yet' : 'Show only the bugs of the ' + name + ' team',
+        onclick: function () { S.team = S.team === id ? '' : id; S.expanded = null; render(); } }, [
+        el('span', { class: 'name', text: name }), el('span', { class: 'n', text: String(n) }),
+        el('span', { class: 'track' }, [el('span', { class: 'fill', style: 'width:' + Math.round(100 * n / max) + '%' })])]);
+    };
+    var triaged = forTeams.filter(function (r) { return r.triage; }).length;
+    app.appendChild(el('section', { class: 'card' }, [
+      el('header', null, [el('h2', { text: 'Triaged to its component team' }),
+        el('span', { class: 'sub', id: 'team-sub', text: triaged + ' of ' + forTeams.length + ' ' + kind + ' have their team' })]),
+      el('div', { class: 'teams' }, CONFIG.teams.map(function (t) { return teamBtn(t, cap(t)); }).concat([teamBtn(NONE, 'not triaged yet')]))]));
+
+    /* filters */
+    var search = el('input', { id: 'f-q', type: 'search', placeholder: 'bug, customer, ticket', value: f.q, 'aria-label': 'Search' });
+    search.addEventListener('input', function () { f.q = search.value; var pos = search.selectionStart; render(); var s2 = document.getElementById('f-q'); s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { /* search inputs may refuse */ } });
+    var opts = function (list, show) { return [['', 'all']].concat(uniq(list).map(function (x) { return [x, show ? show(x) : x]; })); };
+    var narrowed = S.stage || S.team || f.customer || f.symptom || q || f.status !== 'open';
+    app.appendChild(el('div', { class: 'bar2' }, [el('div', { class: 'filters' }, [
+      selectFilter('f-cu', 'Customer', f.customer, opts(BUGS.map(function (r) { return r.customer; })), function (x) { f.customer = x; S.expanded = null; render(); }),
+      selectFilter('f-sy', 'Symptom', f.symptom, opts(BUGS.map(function (r) { return r.symptom; }), words), function (x) { f.symptom = x; S.expanded = null; render(); }),
+      selectFilter('f-st', 'Status', f.status, [['open', 'open'], ['closed', 'closed'], ['all', 'all']], function (x) { f.status = x; S.expanded = null; render(); }),
+      selectFilter('f-so', 'Sort', S.sort, [['stage', 'stage'], ['severity', 'severity'], ['read', 'oldest read']], function (x) { S.sort = x; render(); }),
+      el('label', { class: 'search', for: 'f-q' }, ['Search', search]),
+      narrowed ? el('button', { type: 'button', class: 'btn small link', id: 'f-clear', text: 'Clear filters',
+        onclick: function () { S.stage = ''; S.team = ''; S.expanded = null; S.f = { customer: '', symptom: '', status: 'open', q: '' }; render(); } }) : null]),
+      el('span', { class: 'count', id: 'count', text: 'Showing ' + rows.length + ' ' + kind })]));
+
+    /* the table: one row per bug */
+    var cols = [['Bug', ''], ['Symptom', ''], ['Triaged to', ''], ['AutoCheck', 'grey once triaged'], ['Stage', ''], ['Jira ticket', ''], ['Last read', '']];
+    var head = el('tr', null, cols.map(function (c) { return el('th', { scope: 'col' }, [c[0], c[1] ? el('small', { text: ' · ' + c[1] }) : null]); }));
+    var body = el('tbody');
+    rows.forEach(function (r) {
+      var isOpen = S.expanded === r.uuid;
+      var toggle = function () { S.expanded = isOpen ? null : r.uuid; render(); };
+      var tr = el('tr', { class: 'row', tabindex: '0', 'aria-expanded': isOpen ? 'true' : 'false', 'data-uuid': r.uuid, 'data-ticket': r.ticket.key,
+        onclick: function (e) { if (e.target.closest('a,button,.acwrap')) return; toggle(); } }, [
+        el('td', { class: 'bug' }, [bugCell(r)]), el('td', null, [symptomChip(r)]), el('td', null, [teamCell(r)]), el('td', null, [acButton(r, true)]),
+        el('td', null, [stageCell(r)]), el('td', null, [ticketCell(r)]), el('td', null, [readCell(r)])]);
+      rowKeys(tr, toggle);
+      body.appendChild(tr);
+      if (isOpen) body.appendChild(el('tr', null, [el('td', { class: 'detail', colspan: String(cols.length) }, [detail(r)])]));
+    });
+    app.appendChild(el('section', { class: 'card' }, [
+      el('div', { class: 'scroll' }, [el('table', { class: 't-bugs' }, [el('thead', null, [head]), body])]),
+      rows.length ? null : el('div', { class: 'empty', text: 'Nothing matches these filters.' })]));
+    app.appendChild(el('p', { class: 'foot', text: 'A row is one customer bug, and it links to its ticket. The board keeps what a row needs: what is seen, the stage, the team and its evidence. The ticket keeps the rest. Select a row for its details and its history; every line of the history links to its source. AutoCheck starts the agent on a bug that has no team yet, and is grey once the bug is triaged.' }));
+  }
+
+  /* ---------- dialogs ---------- */
+  function dialog(title, bodyNodes, okText, okClass, onOk) {
+    var err = el('p', { class: 'err', role: 'alert' });
+    var ok = okText ? el('button', { type: 'submit', class: 'btn ' + (okClass || 'primary'), text: okText }) : null;
+    var cancel = el('button', { type: 'button', class: 'btn', id: 'dlg-close', text: okText ? 'Cancel' : 'Close', onclick: close });
+    var form = el('form', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, [el('h2', { text: title })].concat(bodyNodes).concat([err,
+      el('div', { class: 'btns' }, [cancel, ok])]));
+    var veil = el('div', { class: 'veil' }, [form]);
+    function close() { veil.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    veil.addEventListener('mousedown', function (e) { if (e.target === veil) close(); });
+    document.addEventListener('keydown', onKey);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!ok) { close(); return; }
+      err.textContent = ''; ok.disabled = true;
+      Promise.resolve().then(function () { return onOk(); }).then(function (res) { if (res !== false) close(); else ok.disabled = false; },
+        function (ex) { err.textContent = ex && ex.message ? ex.message : String(ex); ok.disabled = false; });
+    });
+    document.body.appendChild(veil);
+    (ok || cancel).focus();
+    return { err: err, close: close };
+  }
+
+  /* ---------- frame ---------- */
+  function boot() {
+    if (!CONFIG) { app.appendChild(el('div', { class: 'empty', text: 'This page was not generated. Run: python tools/build_site.py' })); return; }
+    var sc = CONFIG.selfcheck, chip = document.getElementById('example-chip');
+    document.title = CONFIG.title + ' · BoostBoard';
+    document.getElementById('brand').textContent = CONFIG.title;
+    chip.hidden = !CONFIG.example_data;
+    chip.title = 'Every customer, bug, ticket, link and date on this page is made up.' + (sc.clock ? ' The age of a read is counted from ' + utc(sc.clock) + '.' : '');
+    document.getElementById('selfcheck-chip').textContent = 'self-check: reads ' + (sc.source === 'jira' ? 'Jira' : 'the ' + sc.source + ' tickets') + ' every ' + sc.interval_hours + ' h';
+    document.getElementById('meta').textContent = CONFIG.newest_read ? 'newest read ' + utc(CONFIG.newest_read) : 'no ticket was read yet';
+    S.requested = getJSON('sessionStorage', RKEY, {}) || {};
+    render();
+  }
+  window.BoostBoard = { state: S, render: render, autocheck: { state: acState, request: acRequest, send: acSend, open: askAutoCheck } };
+  boot();
+})();
+</script>
+</body>
+</html>
