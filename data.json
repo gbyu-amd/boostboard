@@ -1,67 +1,70 @@
 {
  "bugs": [
   {
-   "autocheck": "requested",
+   "autocheck": "triaged",
    "bundle": "",
    "closed": null,
    "customer": "hidden",
    "filed": "2026-10-26",
    "fix": null,
    "flow": {
-    "agent": null,
-    "confidence": null,
-    "draft": false,
+    "agent": {
+     "state": "by hand",
+     "taken": false
+    },
+    "confidence": "high",
+    "draft": true,
     "error": null,
     "files": [],
-    "outcome": null,
+    "outcome": "placed",
     "run": null,
-    "state": "queued",
+    "state": "done",
     "steps": [
      {
       "id": "read",
       "label": "Read the ticket",
-      "note": "",
-      "state": "waiting"
+      "note": "whole, with every comment",
+      "state": "done"
      },
      {
       "id": "symptom",
       "label": "Symptom",
       "note": "",
-      "state": "waiting"
+      "state": "done"
      },
      {
       "id": "method",
       "label": "Method",
-      "note": "",
-      "state": "waiting"
+      "note": "known case: new",
+      "state": "done"
      },
      {
       "id": "narrow",
       "label": "Narrow down",
-      "note": "",
-      "state": "waiting"
+      "note": "on the report alone",
+      "state": "done"
      },
      {
       "id": "transfer",
       "label": "Transfer",
-      "note": "",
-      "state": "waiting"
+      "note": "to its team, with evidence",
+      "state": "done"
      },
      {
       "id": "agent",
       "label": "The team's agent",
-      "note": "",
-      "state": "waiting"
+      "note": "by hand: this team has no agent yet",
+      "state": "stopped"
      },
      {
       "id": "distill",
       "label": "Distill",
-      "note": "",
-      "state": "waiting"
+      "note": "a draft; a person reviews it",
+      "state": "done"
      }
     ],
-    "team": null,
-    "updated": "2026-12-24T07:22:55Z"
+    "team": "hardware",
+    "updated": "2026-12-24T07:26:09Z"
    },
    "open": true,
    "progress": [
@@ -76,90 +79,103 @@
      "note": "The logs and the facts of the setup are in.",
      "source": "",
      "stage": "bundle-collected"
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Triaged to its component team.",
+     "source": "",
+     "stage": "triaged"
     }
    ],
    "seen": [],
    "severity": "S3",
    "short": "002f50e1",
    "source": "jira",
-   "stage": "bundle-collected",
-   "step": 2,
+   "stage": "triaged",
+   "step": 3,
    "symptom": "wrong-output",
    "sync": {
     "changed": [],
     "comments": null,
-    "last_read": "2026-12-24T07:20:22Z"
+    "last_read": "2026-12-24T07:26:11Z"
    },
    "ticket": {
     "key": "hidden",
     "url": ""
    },
    "title": "A customer bug: wrong output",
-   "triage": null,
+   "triage": {
+    "date": "2026-12-24",
+    "evidence": "Not shown on this page.",
+    "team": "hardware"
+   },
    "uuid": "002f50e1-9832-41ab-8d51-9714100c6563"
   },
   {
-   "autocheck": "requested",
+   "autocheck": "triaged",
    "bundle": "",
    "closed": null,
    "customer": "hidden",
    "filed": "2026-12-16",
    "fix": null,
    "flow": {
-    "agent": null,
-    "confidence": null,
-    "draft": false,
+    "agent": {
+     "state": "by hand",
+     "taken": false
+    },
+    "confidence": "medium",
+    "draft": true,
     "error": null,
     "files": [],
-    "outcome": null,
+    "outcome": "placed",
     "run": null,
-    "state": "queued",
+    "state": "done",
     "steps": [
      {
       "id": "read",
       "label": "Read the ticket",
-      "note": "",
-      "state": "waiting"
+      "note": "whole, with every comment",
+      "state": "done"
      },
      {
       "id": "symptom",
       "label": "Symptom",
       "note": "",
-      "state": "waiting"
+      "state": "done"
      },
      {
       "id": "method",
       "label": "Method",
-      "note": "",
-      "state": "waiting"
+      "note": "known case: new",
+      "state": "done"
      },
      {
       "id": "narrow",
       "label": "Narrow down",
-      "note": "",
-      "state": "waiting"
+      "note": "on the report alone",
+      "state": "done"
      },
      {
       "id": "transfer",
       "label": "Transfer",
-      "note": "",
-      "state": "waiting"
+      "note": "to its team, with evidence",
+      "state": "done"
      },
      {
       "id": "agent",
       "label": "The team's agent",
-      "note": "",
-      "state": "waiting"
+      "note": "by hand: this team has no agent yet",
+      "state": "stopped"
      },
      {
       "id": "distill",
       "label": "Distill",
-      "note": "",
-      "state": "waiting"
+      "note": "a draft; a person reviews it",
+      "state": "done"
      }
     ],
-    "team": null,
-    "updated": "2026-12-24T07:22:56Z"
+    "team": "hardware",
+    "updated": "2026-12-24T07:27:14Z"
    },
    "open": true,
    "progress": [
@@ -174,90 +190,103 @@
      "note": "The logs and the facts of the setup are in.",
      "source": "",
      "stage": "bundle-collected"
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Triaged to its component team.",
+     "source": "",
+     "stage": "triaged"
     }
    ],
    "seen": [],
    "severity": "S3",
    "short": "40763ac1",
    "source": "jira",
-   "stage": "bundle-collected",
-   "step": 2,
+   "stage": "triaged",
+   "step": 3,
    "symptom": "hang",
    "sync": {
     "changed": [],
     "comments": null,
-    "last_read": "2026-12-24T07:19:56Z"
+    "last_read": "2026-12-24T07:27:16Z"
    },
    "ticket": {
     "key": "hidden",
     "url": ""
    },
    "title": "A customer bug: hang",
-   "triage": null,
+   "triage": {
+    "date": "2026-12-24",
+    "evidence": "Not shown on this page.",
+    "team": "hardware"
+   },
    "uuid": "40763ac1-ee18-4eda-bcbd-e05423fd6578"
   },
   {
-   "autocheck": "requested",
+   "autocheck": "triaged",
    "bundle": "",
    "closed": null,
    "customer": "hidden",
    "filed": "2026-12-15",
    "fix": null,
    "flow": {
-    "agent": null,
-    "confidence": null,
-    "draft": false,
+    "agent": {
+     "state": "by hand",
+     "taken": false
+    },
+    "confidence": "high",
+    "draft": true,
     "error": null,
     "files": [],
-    "outcome": null,
+    "outcome": "placed",
     "run": null,
-    "state": "queued",
+    "state": "done",
     "steps": [
      {
       "id": "read",
       "label": "Read the ticket",
-      "note": "",
-      "state": "waiting"
+      "note": "whole, with every comment",
+      "state": "done"
      },
      {
       "id": "symptom",
       "label": "Symptom",
       "note": "",
-      "state": "waiting"
+      "state": "done"
      },
      {
       "id": "method",
       "label": "Method",
-      "note": "",
-      "state": "waiting"
+      "note": "known case: new",
+      "state": "done"
      },
      {
       "id": "narrow",
       "label": "Narrow down",
-      "note": "",
-      "state": "waiting"
+      "note": "on the report alone",
+      "state": "done"
      },
      {
       "id": "transfer",
       "label": "Transfer",
-      "note": "",
-      "state": "waiting"
+      "note": "to its team, with evidence",
+      "state": "done"
      },
      {
       "id": "agent",
       "label": "The team's agent",
-      "note": "",
-      "state": "waiting"
+      "note": "by hand: this team has no agent yet",
+      "state": "stopped"
      },
      {
       "id": "distill",
       "label": "Distill",
-      "note": "",
-      "state": "waiting"
+      "note": "a draft; a person reviews it",
+      "state": "done"
      }
     ],
-    "team": null,
-    "updated": "2026-12-24T07:22:55Z"
+    "team": "libraries",
+    "updated": "2026-12-24T07:25:24Z"
    },
    "open": true,
    "progress": [
@@ -272,26 +301,36 @@
      "note": "The logs and the facts of the setup are in.",
      "source": "",
      "stage": "bundle-collected"
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Triaged to its component team.",
+     "source": "",
+     "stage": "triaged"
     }
    ],
    "seen": [],
    "severity": "S1",
    "short": "409e558c",
    "source": "jira",
-   "stage": "bundle-collected",
-   "step": 2,
+   "stage": "triaged",
+   "step": 3,
    "symptom": "wrong-output",
    "sync": {
     "changed": [],
     "comments": null,
-    "last_read": "2026-12-24T07:19:19Z"
+    "last_read": "2026-12-24T07:25:25Z"
    },
    "ticket": {
     "key": "hidden",
     "url": ""
    },
    "title": "A customer bug: wrong output",
-   "triage": null,
+   "triage": {
+    "date": "2026-12-24",
+    "evidence": "Not shown on this page.",
+    "team": "libraries"
+   },
    "uuid": "409e558c-a1ca-4abf-8faf-cb4f12881587"
   },
   {
@@ -412,21 +451,24 @@
    "uuid": "5c5b483b-1f6c-4436-934c-28006cf5da3d"
   },
   {
-   "autocheck": "requested",
+   "autocheck": "triaged",
    "bundle": "",
    "closed": null,
    "customer": "hidden",
    "filed": "2026-12-04",
    "fix": null,
    "flow": {
-    "agent": null,
-    "confidence": null,
-    "draft": false,
+    "agent": {
+     "state": "by hand",
+     "taken": false
+    },
+    "confidence": "medium",
+    "draft": true,
     "error": null,
     "files": [],
-    "outcome": null,
+    "outcome": "placed",
     "run": null,
-    "state": "running",
+    "state": "done",
     "steps": [
      {
       "id": "read",
@@ -443,36 +485,36 @@
      {
       "id": "method",
       "label": "Method",
-      "note": "",
+      "note": "known case: similar",
       "state": "done"
      },
      {
       "id": "narrow",
       "label": "Narrow down",
-      "note": "",
-      "state": "running"
+      "note": "on the report alone",
+      "state": "done"
      },
      {
       "id": "transfer",
       "label": "Transfer",
-      "note": "",
-      "state": "waiting"
+      "note": "to its team, with evidence",
+      "state": "done"
      },
      {
       "id": "agent",
       "label": "The team's agent",
-      "note": "",
-      "state": "waiting"
+      "note": "by hand: this team has no agent yet",
+      "state": "stopped"
      },
      {
       "id": "distill",
       "label": "Distill",
-      "note": "",
-      "state": "waiting"
+      "note": "a draft; a person reviews it",
+      "state": "done"
      }
     ],
-    "team": null,
-    "updated": "2026-12-24T07:23:18Z"
+    "team": "networking",
+    "updated": "2026-12-24T07:23:46Z"
    },
    "open": true,
    "progress": [
@@ -487,30 +529,40 @@
      "note": "The logs and the facts of the setup are in.",
      "source": "",
      "stage": "bundle-collected"
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Triaged to its component team.",
+     "source": "",
+     "stage": "triaged"
     }
    ],
    "seen": [],
    "severity": "S2",
    "short": "7f922a40",
    "source": "jira",
-   "stage": "bundle-collected",
-   "step": 2,
+   "stage": "triaged",
+   "step": 3,
    "symptom": "does-not-start",
    "sync": {
     "changed": [],
     "comments": null,
-    "last_read": "2026-12-24T07:19:39Z"
+    "last_read": "2026-12-24T07:23:48Z"
    },
    "ticket": {
     "key": "hidden",
     "url": ""
    },
    "title": "A customer bug: does not start",
-   "triage": null,
+   "triage": {
+    "date": "2026-12-24",
+    "evidence": "Not shown on this page.",
+    "team": "networking"
+   },
    "uuid": "7f922a40-dfa0-4b62-9535-88f5a9b8bc98"
   },
   {
-   "autocheck": "requested",
+   "autocheck": "available",
    "bundle": "",
    "closed": null,
    "customer": "hidden",
@@ -518,59 +570,59 @@
    "fix": null,
    "flow": {
     "agent": null,
-    "confidence": null,
+    "confidence": "medium",
     "draft": false,
     "error": null,
     "files": [],
-    "outcome": null,
+    "outcome": "to-decide",
     "run": null,
-    "state": "queued",
+    "state": "done",
     "steps": [
      {
       "id": "read",
       "label": "Read the ticket",
-      "note": "",
-      "state": "waiting"
+      "note": "whole, with every comment",
+      "state": "done"
      },
      {
       "id": "symptom",
       "label": "Symptom",
       "note": "",
-      "state": "waiting"
+      "state": "done"
      },
      {
       "id": "method",
       "label": "Method",
-      "note": "",
-      "state": "waiting"
+      "note": "known case: new",
+      "state": "done"
      },
      {
       "id": "narrow",
       "label": "Narrow down",
-      "note": "",
-      "state": "waiting"
+      "note": "a machine is needed",
+      "state": "done"
      },
      {
       "id": "transfer",
       "label": "Transfer",
-      "note": "",
-      "state": "waiting"
+      "note": "not placed: a person decides",
+      "state": "stopped"
      },
      {
       "id": "agent",
       "label": "The team's agent",
       "note": "",
-      "state": "waiting"
+      "state": "skipped"
      },
      {
       "id": "distill",
       "label": "Distill",
-      "note": "",
-      "state": "waiting"
+      "note": "a draft; a person reviews it",
+      "state": "done"
      }
     ],
     "team": null,
-    "updated": "2026-12-24T07:22:54Z"
+    "updated": "2026-12-24T07:24:35Z"
    },
    "open": true,
    "progress": [
@@ -602,5 +654,5 @@
    "uuid": "a4bac71c-e5fc-492a-9bde-68a37d89e1ca"
   }
  ],
- "newest_read": "2026-12-24T07:22:24Z"
+ "newest_read": "2026-12-24T07:27:16Z"
 }
