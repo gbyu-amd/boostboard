@@ -614,6 +614,7 @@ td.detail { background: var(--surface-2); padding: 12px 16px 14px; cursor: defau
       d.err.textContent = '';
       if (!c.length) { count.textContent = 'Fill in at least one field.'; ready(0); return; }
       count.textContent = 'Counting…'; ready(0);
+      setTimeout(function () { if (mine === turn && count.textContent === 'Counting…') count.textContent = 'Counting… the runner reads the whole list first; this can take a minute.'; }, 4000);
       timer = setTimeout(function () {
         api('/api/import/look', { conds: c }).then(function (x) {
           if (mine !== turn) return;
