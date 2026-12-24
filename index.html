@@ -572,7 +572,7 @@ td.detail { background: var(--surface-2); padding: 12px 16px 14px; cursor: defau
     on = j.state === 'running';
     added = HIDDEN ? j.added : j.added.length; failed = HIDDEN ? j.failed : j.failed.length;
     kids = [el('b', { text: on ? 'Importing' : j.state === 'done' ? 'Import finished' : 'Import stopped' }),
-      el('span', { text: j.done + ' of ' + j.total + ' read · ' + added + ' new' + (j.known ? ' · ' + j.known + ' on the board before' : '') + (failed ? ' · ' + failed + ' not read' : '') + (j.started ? ' · AutoCheck asked for ' + j.started : '') }),
+      el('span', { text: j.done + ' of ' + j.total + ' read · ' + added + ' new' + (j.known ? ' · ' + j.known + ' on the board before' : '') + (failed ? ' · ' + failed + ' not read' : '') + (j.started ? ' · AutoCheck asked for ' + j.started : '') + (on && j.late ? ' · the browser is late, it is asked again' : '') }),
       el('span', { class: 'track' }, [el('span', { class: 'fill', style: 'width:' + Math.round(100 * j.done / j.total) + '%' })])];
     if (on) kids.push(el('button', { type: 'button', class: 'btn small', text: 'Stop', onclick: function () { act('/api/import/stop', { stop: true }); } }));
     else {
