@@ -100,7 +100,7 @@
    "sync": {
     "changed": [],
     "comments": null,
-    "last_read": "2026-12-24T19:26:48Z"
+    "last_read": "2026-12-25T01:27:13Z"
    },
    "ticket": {
     "key": "hidden",
@@ -328,7 +328,7 @@
    "sync": {
     "changed": [],
     "comments": null,
-    "last_read": "2026-12-24T19:25:47Z"
+    "last_read": "2026-12-25T01:26:12Z"
    },
    "ticket": {
     "key": "hidden",
@@ -577,5 +577,5 @@
    "uuid": "7f922a40-dfa0-4b62-9535-88f5a9b8bc98"
   }
  ],
- "newest_read": "2026-12-25T01:24:41Z"
+ "newest_read": "2026-12-25T01:27:13Z"
 }
